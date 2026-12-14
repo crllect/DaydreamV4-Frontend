@@ -24,7 +24,7 @@ export const BrowserAppsMenu = ( props: { browser: Browser }) => (
 			<Puzzle size={ 15 } />
 			Extensions
 		</button>
-		<button type="button" class="menu-item">
+		<button type="button" class="menu-item" onClick={ props.browser.devtools.toggle }>
 			<CodeXml size={ 15 } />
 			DevTools
 		</button>

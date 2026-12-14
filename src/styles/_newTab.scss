@@ -107,7 +107,7 @@
 	h1 {
 		@include ui.center;
 		margin: 0;
-		font-size: 48px;
+		font-size: 44px;
 	}
 }
 
@@ -177,11 +177,11 @@
 .new-tab-shortcut,
 .new-tab-add {
 	position: relative;
-	width: 128px;
-	min-height: 96px;
-	border: 1px solid var(--line);
+	width: 104px;
+	min-height: 100px;
+	border: 1px solid transparent;
 	border-radius: ui.$radiusSmall;
-	background: color-mix(in srgb, var(--surface0) 45%, transparent);
+	background: transparent;
 	transition: background ui.$controlDuration, border-color ui.$controlDuration;
 	&:hover,
 	&:focus-within {
@@ -216,19 +216,25 @@
 .new-tab-shortcut-icon,
 .new-tab-add > span {
 	@include ui.center;
-	@include ui.square(32px);
+	@include ui.square(40px, 12px);
 	font-size: 17px;
 	font-weight: 500;
 	color: var(--accent);
 	background: var(--surface0);
-	box-shadow: var(--sink);
+	box-shadow: var(--lift);
+	rotate: -5deg;
+	transition: rotate ui.$controlDuration;
+	.new-tab-shortcut:hover & {
+		rotate: 0deg;
+	}
 }
 
 .new-tab-add {
-	border-style: dashed;
+	border-color: transparent;
 	background: transparent;
 	box-shadow: none;
 	> span {
+		rotate: 0deg;
 		background: transparent;
 		box-shadow: none;
 		color: var(--overlay);

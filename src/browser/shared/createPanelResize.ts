@@ -1,10 +1,9 @@
 import type { BrowserStore } from "@browser/createBrowserStore";
-import { createPointerTracking } from "@browser/shared/createPointerTracking";
-import { createRightDragGuard, isResizeButton } from "@browser/shared/rightDragGuard";
-import { batch, createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
+import { type ResizeSession, createResizeGesture } from "@browser/shared/createResizeGesture";
+import { createEffect, createMemo, createSignal, onCleanup, onMount } from "solid-js";
 
 type PanelResize<T> = {
-	side: "left" | "right";
+	side: "left" | "right" | "bottom";
 	closeWidth?: number;
 	visible: () => boolean;
 	setVisible: ( visible: boolean ) => void;
@@ -23,115 +22,43 @@ export const createPanelResize = <T>(
 	const [ maximum, setMaximum ] = createSignal( 640 );
 	const [ isResizing, setIsResizing ] = createSignal( false );
 	const width = createMemo(() => Math.min( options.width(), maximum() ) );
-	const rightDrag = createRightDragGuard();
-	let frame = 0;
+	const gesture = createResizeGesture( store );
 	let boundsFrame = 0;
-	let gesture: {
-		pointerId: number;
-		element: HTMLElement;
-		workspace: HTMLElement;
-		startX: number;
-		x: number;
-		width: number;
-		maximum: number;
-		visible: boolean;
-		original: T;
-		snap: boolean;
-	} | undefined;
 	const updateMaximum = () => {
 		const workspace = store.refs.content?.parentElement;
 		if ( workspace ) setMaximum( options.maximum( workspace ) );
 	};
-	const update = () => {
-		frame = 0;
-		if ( !gesture ) return;
-		const next = gesture.width
-			+ ( gesture.x - gesture.startX )
-				* ( options.side === "left" ? 1 : -1 );
-		const visible = next > ( options.visible() ? options.closeWidth ?? 20 : 32 );
-		if ( !visible && gesture.element !== gesture.workspace ) {
-			gesture.element = gesture.workspace;
-			gesture.element.setPointerCapture( gesture.pointerId );
-		}
-		batch(() => {
-			options.setVisible( visible );
-			if ( visible ) {
-				options.apply(
-					next,
-					gesture!.maximum,
-					gesture!.snap
-				);
-			}
-		});
-	};
-	const finish = ( cancelled: boolean ) => {
-		if ( !gesture ) return;
-		cancelAnimationFrame( frame );
-		frame = 0;
-		if ( cancelled ) {
-			batch(() => {
-				options.restore( gesture!.original );
-				options.setVisible( gesture!.visible );
-			});
-		} else update();
-		const { element, pointerId } = gesture;
-		gesture = undefined;
-		tracking.stop();
-		rightDrag.finish();
-		if ( element.hasPointerCapture( pointerId ) ) {
-			element.releasePointerCapture( pointerId );
-		}
-		batch(() => {
-			setIsResizing( false );
-			store.setIsResizing( false );
-		});
-	};
-	const tracking = createPointerTracking({
-		pointerId: () => gesture?.pointerId,
-		capture: () => gesture?.element,
-		move: ( event ) => {
-			event.preventDefault();
-			gesture!.x = event.clientX;
-			if ( !frame ) frame = requestAnimationFrame( update );
-		},
-		release: ( event ) => {
-			gesture!.x = event.clientX;
-			finish( false );
-		},
-		cancel: () => finish( true )
-	});
-	const beginResize = ( event: PointerEvent ) => {
-		if (
-			!event.isPrimary || !isResizeButton( event ) || store
-				.isDragging() || store
-				.isResizing()
-		) return;
-		const workspace = store.refs.content?.parentElement;
-		if ( !workspace ) return;
-		event.preventDefault();
-		store.setMenu( undefined );
+	const prepareResize = ( event: PointerEvent ): ResizeSession => {
 		updateMaximum();
 		options.prepare?.();
-		gesture = {
-			pointerId: event.pointerId,
-			element: options.visible() ? event.currentTarget as HTMLElement : workspace,
-			workspace,
-			startX: event.clientX,
-			x: event.clientX,
-			width: options.visible() ? width() : 0,
-			maximum: maximum(),
-			visible: options.visible(),
-			original: options.snapshot(),
-			snap: event.button === 0
+		const coordinate = ( event: PointerEvent ) =>
+			options.side === "bottom" ? event.clientY : event.clientX;
+		const start = coordinate( event );
+		const visible = options.visible();
+		const original = options.snapshot();
+		const initialWidth = visible ? width() : 0;
+		const max = maximum();
+		const snap = event.button === 0;
+		setIsResizing( true );
+		return {
+			update ( event ) {
+				const next = initialWidth
+					+ ( coordinate( event ) - start ) * ( options.side === "left" ? 1 : -1 );
+				const show = next > ( options.visible() ? options.closeWidth ?? 20 : 32 );
+				options.setVisible( show );
+				if ( show ) options.apply( next, max, snap );
+			},
+			finish ( cancelled ) {
+				if ( cancelled ) {
+					options.restore( original );
+					options.setVisible( visible );
+				}
+				setIsResizing( false );
+			}
 		};
-		rightDrag.start( event );
-		batch(() => {
-			setIsResizing( true );
-			store.setIsResizing( true );
-		});
-		tracking.start();
-		gesture.element.setPointerCapture( event.pointerId );
 	};
+	const beginResize = ( event: PointerEvent ) =>
+		gesture.begin( event, () => [ prepareResize( event ) ]);
 	const scheduleMaximum = () => {
 		cancelAnimationFrame( boundsFrame );
 		boundsFrame = requestAnimationFrame( updateMaximum );
@@ -149,9 +76,8 @@ export const createPanelResize = <T>(
 		scheduleMaximum();
 	});
 	onCleanup(() => {
-		finish( true );
 		cancelAnimationFrame( boundsFrame );
 		observer.disconnect();
 	});
-	return { width, maximum, isResizing, beginResize };
+	return { width, maximum, isResizing, beginResize, prepareResize };
 };

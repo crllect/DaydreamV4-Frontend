@@ -8,7 +8,7 @@ import { SplitWorkspace } from "@components/tabs/SplitWorkspace";
 import { TabDragPreview } from "@components/tabs/TabDragPreview";
 import { VerticalTabs } from "@components/tabs/VerticalTabs";
 import { WorkspaceEdgeHandles } from "@components/tabs/WorkspaceEdgeHandles";
-import { ErrorBoundary, Show, Suspense, lazy, onMount } from "solid-js";
+import { ErrorBoundary, Show, Suspense, createSignal, lazy, onMount } from "solid-js";
 
 const Onboarding = lazy(() => import( "./onboarding/browserAdapter" ) );
 
@@ -21,6 +21,8 @@ const ToolbarCustomization = lazy(
 const whenIdle = window.requestIdleCallback ?? setTimeout;
 
 const App = () => {
+	const [ tourRequest, setTourRequest ] = createSignal( 0 );
+	let tourReturnFocus: HTMLElement | null = null;
 	const mounts = createInternalFrameMounts(( command, binding ) => actions( command, binding ) );
 	const browser = createBrowser({ driver: createInternalFrameDriver( mounts ), mounts });
 	const actions = createInternalPageActions( browser, ( binding, change ) => {
@@ -42,6 +44,15 @@ const App = () => {
 		}
 	}, ( binding, value ) => {
 		browser.navigation.submit( binding.tabId, value );
+	}, ( binding ) => {
+		if ( !browser.isDisplayed( binding.tabId ) ) return;
+		const pane = Array
+			.from( document.querySelectorAll<HTMLElement>( ".page-pane" ) )
+			.find(( pane ) => pane.dataset.paneId === binding.tabId );
+		tourReturnFocus = pane?.querySelector( "iframe" )?.contentDocument?.activeElement as
+			| HTMLElement
+			| null;
+		setTourRequest(( value ) => value + 1 );
 	});
 	// The owned pane already announces runtime failures. Keep distinct command
 	// errors here, including a denied command issued after a runtime failure.
@@ -89,7 +100,11 @@ const App = () => {
 			<Tooltip />
 			<ErrorBoundary fallback={ null }>
 				<Suspense>
-					<Onboarding browser={ browser } />
+					<Onboarding
+						browser={ browser }
+						request={ tourRequest() }
+						onClose={() => tourReturnFocus?.focus({ preventScroll: true }) }
+					/>
 				</Suspense>
 			</ErrorBoundary>
 		</BrowserShell>

@@ -1,8 +1,10 @@
 import { createCustomizationResize } from "@browser/appearance/createCustomizationResize";
 import { createBookmarksBar } from "@browser/bookmarks/createBookmarksBar";
 import type { BrowserStore } from "@browser/createBrowserStore";
+import { createDevtools } from "@browser/devtools/createDevtools";
 import { createInternalPages } from "@browser/internalPages/createInternalPages";
 import type { NavigationService } from "@browser/navigation/createNavigation";
+import { createCornerResize } from "@browser/shared/createCornerResize";
 import { createSidebarResize } from "@browser/tabs/createSidebarResize";
 import { createTabActions } from "@browser/tabs/createTabActions";
 import { createTabAnimation } from "@browser/tabs/createTabAnimation";
@@ -35,6 +37,7 @@ export const createBrowserController = (
 
 	const browser = {
 		...store,
+		devtools: createDevtools( store ),
 		...createBookmarksBar( store ),
 		...createInternalPages( store, navigation ),
 		...closing,
@@ -48,5 +51,14 @@ export const createBrowserController = (
 		...createTabMenus( store, splitting.startSplit ),
 		updateScrollEdges: createTabScrolling( store )
 	};
-	return browser;
+	return {
+		...browser,
+		...createCornerResize( store, {
+			sidebar: browser.prepareSidebarResize,
+			customization: browser.customizationResize.prepareResize,
+			split: browser.prepareSplitResize,
+			bookmarks: browser.prepareBookmarksBarDrag,
+			devtools: browser.devtools.prepareResize
+		})
+	};
 };

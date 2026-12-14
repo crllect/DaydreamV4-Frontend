@@ -54,8 +54,16 @@ export type Menu = {
 		| "profile"
 		| "browser"
 		| "extensions"
-		| "tab-search";
-	trigger?: "tab-actions" | "split" | "browser" | "extensions" | "profile" | "tab-search";
+		| "tab-search"
+		| "site-info";
+	trigger?:
+		| "tab-actions"
+		| "split"
+		| "browser"
+		| "extensions"
+		| "profile"
+		| "tab-search"
+		| "site-info";
 	id: string;
 	x: number;
 	y: number;

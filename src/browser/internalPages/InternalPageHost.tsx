@@ -11,7 +11,7 @@ import { listenForShortcuts } from "@browser/shortcuts/keyboardShortcuts";
 import { type NewTabController, NewTabPage } from "@components/frame/NewTabPage";
 import type { SettingsSection } from "@components/frame/SettingsPage";
 import { MemoryRouter, Route, useLocation } from "@solidjs/router";
-import { ErrorBoundary, Show, Suspense, createEffect, createSignal, lazy, onCleanup, onMount } from "solid-js";
+import { ErrorBoundary, Show, Suspense, createEffect, createSignal, lazy, onCleanup, onMount, startTransition } from "solid-js";
 import { connectInternalHost } from "./internalHostBridge";
 import { createInternalRouterHistory } from "./internalRouterHistory";
 import { parseInternalRoute } from "./internalRoutes";
@@ -73,8 +73,10 @@ export const InternalPageHost = () => {
 	});
 	const connection = connectInternalHost({
 		onNavigate ( route ) {
-			router.apply( route );
-			setRevision(( value ) => value + 1 );
+			void startTransition(() => {
+				router.apply( route );
+				setRevision(( value ) => value + 1 );
+			});
 		},
 		onState ( value ) {
 			const root = document.documentElement;

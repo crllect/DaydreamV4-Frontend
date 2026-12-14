@@ -1,5 +1,30 @@
 @use "shared";
 
+// Separate paint layers let layout animations move the chrome backgrounds.
+.tabbar-background,
+.toolbar-background {
+	position: absolute;
+	z-index: 0;
+	left: 0;
+	right: 0;
+	height: shared.$headerHeight;
+	pointer-events: none;
+}
+
+.tabbar-background {
+	top: 0;
+	.vertical-layout & {
+		height: 0;
+	}
+}
+
+.toolbar-background {
+	top: shared.$headerHeight;
+	.vertical-layout & {
+		top: 0;
+	}
+}
+
 .browser-corner {
 	@include shared.row;
 	gap: shared.$gutter;
@@ -23,8 +48,8 @@
 	&.horizontal-layout .tabbar,
 	&.vertical-layout .toolbar {
 		padding-left: calc(
-			var(--browser-corner-control-count) *
-				(#{shared.$control} + #{shared.$gutter}) + #{shared.$gutter}
+			var(--browser-corner-control-count) * (#{shared.$control} + #{shared.$gutter}) +
+				#{shared.$gutter}
 		);
 	}
 }

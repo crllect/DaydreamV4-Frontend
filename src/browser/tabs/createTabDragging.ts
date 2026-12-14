@@ -1,5 +1,6 @@
 import type { Drag, Gesture, Resize } from "@browser/browserTypes";
 import { createPointerTracking } from "@browser/shared/createPointerTracking";
+import type { ResizeSession } from "@browser/shared/createResizeGesture";
 import { uiBody } from "@browser/shared/ui/uiRoot";
 import { batch, onCleanup } from "solid-js";
 import type { BrowserStore } from "../createBrowserStore";
@@ -20,6 +21,13 @@ const SCROLL_GAIN = 0.22;
 const CLICK_SUPPRESS_DELAY = 250;
 const MIN_PANE_WIDTH = 160;
 const SPLIT_SNAP_DISTANCE = 16;
+
+const resizeRatio = ( offset: number, width: number, snap: boolean ) => {
+	const min = Math.max( 0.2, Math.min( 0.4, MIN_PANE_WIDTH / width ) );
+	return snap && Math.abs( offset - width / 2 ) <= SPLIT_SNAP_DISTANCE
+		? 0.5
+		: Math.max( min, Math.min( 1 - min, offset / width ) );
+};
 
 const extent = ( rects: DOMRect[], vertical: boolean ) => {
 	const starts = rects.map(( rect ) => ( vertical ? rect.top : rect.left ));
@@ -628,14 +636,7 @@ export const createTabDragging = (
 	const updateResize = () => {
 		if ( !resize ) return;
 
-		const min = Math.max(
-			0.2,
-			Math.min( 0.4, MIN_PANE_WIDTH / resize.width )
-		);
-		const offset = resize.pointerX - resize.left;
-		const snapped = resize.snap
-			&& Math.abs( offset - resize.width / 2 ) <= SPLIT_SNAP_DISTANCE;
-		const ratio = snapped ? 0.5 : Math.max( min, Math.min( 1 - min, offset / resize.width ) );
+		const ratio = resizeRatio( resize.pointerX - resize.left, resize.width, resize.snap );
 		setSplit(( current ) =>
 			current && current.ratio !== ratio ? { ...current, ratio } : current
 		);
@@ -925,6 +926,27 @@ export const createTabDragging = (
 		uiBody().classList.add( "is-resizing" );
 	};
 
+	const prepareSplitResize = ( event: PointerEvent ): ResizeSession => {
+		const rect = refs.content!.getBoundingClientRect();
+		const original = split()!.ratio;
+		const snap = event.button === 0;
+		uiBody().classList.add( "is-resizing" );
+		return {
+			update ( event ) {
+				const ratio = resizeRatio( event.clientX - rect.left, rect.width, snap );
+				setSplit(( current ) =>
+					current && current.ratio !== ratio ? { ...current, ratio } : current
+				);
+			},
+			finish ( cancelled ) {
+				if ( cancelled ) {
+					setSplit(( current ) => current && { ...current, ratio: original });
+				}
+				uiBody().classList.remove( "is-resizing" );
+			}
+		};
+	};
+
 	onCleanup(() => {
 		dragResizeObserver.disconnect();
 		tracking.stop();
@@ -935,5 +957,5 @@ export const createTabDragging = (
 		uiBody().classList.remove( "is-dragging", "is-resizing" );
 	});
 
-	return { beginGesture, beginResize };
+	return { beginGesture, beginResize, prepareSplitResize };
 };

@@ -1,4 +1,5 @@
 import type { Browser } from "@browser/createBrowser";
+import { DevtoolsDock } from "@components/devtools/DevtoolsDock";
 import { PagePane } from "@components/frame/PagePane";
 import { BookmarksBar } from "@components/toolbar/BookmarksBar";
 import { For, Show, createMemo } from "solid-js";
@@ -91,6 +92,7 @@ export const SplitWorkspace = ( props: { browser: Browser }) => {
 					</div>
 				</Show>
 			</div>
+			<DevtoolsDock browser={ props.browser } />
 		</div>
 	);
 };

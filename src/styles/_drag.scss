@@ -90,16 +90,29 @@
 	user-select: none !important;
 }
 
+.is-devtools-resizing,
+.is-devtools-resizing *,
 .is-bookmarks-bar-dragging,
 .is-bookmarks-bar-dragging * {
 	cursor: row-resize !important;
 	user-select: none !important;
 }
 
+.is-corner-resizing .page-frame,
+.is-devtools-resizing .page-frame,
 .is-dragging .page-frame,
 .is-resizing .page-frame,
 .is-bookmarks-bar-dragging .page-frame,
 .is-sidebar-resizing .page-frame,
 .is-customization-resizing .page-frame {
 	pointer-events: none;
+}
+
+.workspace[data-corner-resize],
+.workspace[data-corner-resize] * {
+	cursor: move !important;
+}
+
+[data-resize-pointer-focus]:focus-visible {
+	outline: none;
 }

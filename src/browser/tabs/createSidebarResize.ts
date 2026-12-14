@@ -103,6 +103,7 @@ export const createSidebarResize = (
 
 	return {
 		beginSidebarResize: resize.beginResize,
+		prepareSidebarResize: resize.prepareResize,
 		resetSidebarWidth,
 		resizeSidebarByKeyboard,
 		isSidebarResizing: resize.isResizing,

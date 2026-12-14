@@ -27,7 +27,7 @@ export type AppAction = (typeof APP_ACTIONS)[number];
 const BUTTON_DEFAULTS = {
 	logo: true,
 	tabLayout: true,
-	tabLayoutTopLeft: false,
+	tabLayoutTopLeft: true,
 	newTabAtRight: false,
 	home: true,
 	extensions: true,

@@ -15,7 +15,7 @@
 	padding-right: var(--sidebarGutter);
 	min-height: 0;
 	transition: --sidebarGutter ui.$edgeDuration ui.$ease;
-	&:has(> .sidebar-resizer:hover),
+	&:has(> .sidebar-resizer:is(:hover, [data-corner-hover])),
 	&:has(> .sidebar-resizer:focus-visible),
 	.is-sidebar-resizing & {
 		--sidebarGutter: #{ui.$resizeGutter};
@@ -42,6 +42,7 @@
 		@include ui.resizeGrip;
 	}
 	&:hover,
+	&[data-corner-hover],
 	&:focus-visible,
 	.is-sidebar-resizing & {
 		span {
@@ -111,10 +112,10 @@
 				border-radius: 0;
 			}
 		}
-		&.split-left.split-selected {
+		&.split-left {
 			border-radius: ui.$radius ui.$radius ui.$splitRadius ui.$splitRadius;
 		}
-		&.split-right.split-selected {
+		&.split-right {
 			border-radius: ui.$splitRadius ui.$splitRadius ui.$radius ui.$radius;
 		}
 		&.split-left:not(.split-selected)::after {

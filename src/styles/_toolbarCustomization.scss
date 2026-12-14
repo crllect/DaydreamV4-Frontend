@@ -18,7 +18,7 @@
 	font-size: ui.$font;
 	color: var(--subtext);
 	transition: --customizationGutter ui.$edgeDuration ui.$ease;
-	&:has(> .customization-resizer:hover),
+	&:has(> .customization-resizer:is(:hover, [data-corner-hover])),
 	&:has(> .customization-resizer:focus-visible),
 	&.is-customization-resizing {
 		--customizationGutter: #{ui.$resizeGutter};
@@ -31,8 +31,9 @@
 	}
 	h2 {
 		margin: 0;
-		font-size: 14px;
-		color: var(--text);
+		font-size: ui.$font;
+		font-weight: 400;
+		color: var(--subtext);
 	}
 }
 
@@ -51,6 +52,7 @@
 		@include ui.resizeGrip;
 	}
 	&:hover span,
+	&[data-corner-hover] span,
 	&:focus-visible span,
 	.is-customization-resizing & span {
 		opacity: 1;
@@ -61,9 +63,21 @@
 	@include ui.row;
 	position: relative;
 	justify-content: space-between;
-	gap: 8px;
-	padding: 16px 20px + ui.$gutter * 2 16px 16px;
-	border-bottom: 1px solid var(--line);
+	gap: ui.$gap * 2;
+	flex: 0 0 calc(#{ui.$row} + #{ui.$gutter} / 2 - 1px);
+	height: calc(#{ui.$row} + #{ui.$gutter} / 2 - 1px);
+	padding: 0 20px + ui.$gutter * 2 0 ui.$internalPagePadding;
+	margin-bottom: calc(#{ui.$gutter} / 2);
+	&::after {
+		content: "";
+		position: absolute;
+		left: 0;
+		right: 0;
+		top: calc(100% - 0.5px);
+		height: 1px;
+		background: var(--line);
+		pointer-events: none;
+	}
 	p {
 		margin-top: ui.$gap;
 	}
@@ -72,7 +86,7 @@
 .customization-close {
 	@include ui.square(20px, ui.$radiusSmall);
 	position: absolute;
-	top: ui.$gutter;
+	top: calc(50% - 10px);
 	right: ui.$gutter;
 	padding: 0;
 }
@@ -83,11 +97,11 @@
 	min-height: 0;
 	overflow: auto;
 	scrollbar-gutter: stable;
-	padding: 0 14px 14px;
+	padding: 0 ui.$internalPagePadding ui.$internalPagePadding;
 }
 
 .customization-section {
-	padding: (ui.$gap * 3) 0;
+	padding: (ui.$gap * 2) 0;
 	&:not(:last-child) {
 		border-bottom: 1px solid var(--line);
 	}
@@ -117,7 +131,7 @@
 	@include ui.row;
 	gap: 4px;
 	min-height: 30px;
-	padding: 0 (ui.$gap * 2);
+	padding: 0;
 	h3 {
 		flex: 1;
 		min-width: 0;
@@ -136,7 +150,7 @@
 .section-toggle {
 	@include ui.row;
 	width: 100%;
-	gap: 10px;
+	gap: ui.$menuItemGap;
 	min-height: ui.$control;
 	padding: 4px 0;
 	text-align: left;
@@ -202,11 +216,11 @@
 .customization-row {
 	position: relative;
 	@include ui.row;
-	gap: 10px;
+	gap: ui.$menuItemGap;
 	flex: 1;
 	min-width: 0;
 	min-height: 38px;
-	padding: 0 (ui.$gap * 2);
+	padding: 0;
 	border-radius: ui.$radiusSmall;
 	cursor: pointer;
 	&:hover {
@@ -300,7 +314,7 @@
 .customization-footer {
 	@include ui.row;
 	justify-content: space-between;
-	padding: 12px 14px;
+	padding: ui.$gap * 2 ui.$internalPagePadding;
 	button {
 		height: ui.$control;
 		padding: 0 10px;
@@ -348,4 +362,9 @@
 	> .page-button {
 		margin-top: 16px;
 	}
+}
+
+:root[data-theme-background] .vertical-layout .customization-heading {
+	flex-basis: calc(#{ui.$row + ui.$gutter} + #{ui.$gutter} / 2 - 1px);
+	height: calc(#{ui.$row + ui.$gutter} + #{ui.$gutter} / 2 - 1px);
 }

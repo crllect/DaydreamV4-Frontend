@@ -42,9 +42,7 @@ export const PagePane = ( props: { browser: Browser; id: string }) => {
 		closeTabs
 	} = props.browser;
 
-	const title = createMemo(() =>
-		tabIndex().byId.get( props.id )?.title ?? ""
-	);
+	const title = createMemo(() => tabIndex().byId.get( props.id )?.title ?? "" );
 	const snapshot = () => props.browser.navigationSnapshot( props.id );
 	const [ findQuery, setFindQuery ] = createSignal( "" );
 	const finding = () => props.browser.findOpen() && isActiveTab( props.id );
@@ -103,8 +101,7 @@ export const PagePane = ( props: { browser: Browser; id: string }) => {
 								onClick={
 									() =>
 										setSplit(
-											( current ) =>
-												current && swapSplit( current )
+											( current ) => current && swapSplit( current )
 										)
 								}
 							>
@@ -112,10 +109,7 @@ export const PagePane = ( props: { browser: Browser; id: string }) => {
 							</IconButton>
 							<IconButton
 								title={ `Close ${title()}` }
-								onClick={
-									() =>
-										closeTabs([ props.id ], false, true )
-								}
+								onClick={() => closeTabs([ props.id ], false, true ) }
 							>
 								<X size={ 14 } />
 							</IconButton>
@@ -125,14 +119,11 @@ export const PagePane = ( props: { browser: Browser; id: string }) => {
 				<div class="page-frame" aria-busy={ snapshot().loading }>
 					<Show when={ pageLoaded() }>
 						<iframe
-							ref={
-								( frame ) =>
-									props.browser.attachFrame( props.id, frame )
-							}
+							ref={( frame ) => props.browser.attachFrame( props.id, frame ) }
 							class="internal-page-frame"
 							classList={
 								{
-									"is-loading": snapshot().loading
+									"is-loading": snapshot().loading && !snapshot().retainingDocument
 								}
 							}
 							title={ title() }
@@ -142,8 +133,7 @@ export const PagePane = ( props: { browser: Browser; id: string }) => {
 						when={ snapshot().error }
 					>
 						<div class="session-save-error" role="alert">
-							{ snapshot().error?.code }:{" "}
-							{ snapshot().error?.message }
+							{ snapshot().error?.code }: { snapshot().error?.message }
 						</div>
 					</Show>
 				</div>

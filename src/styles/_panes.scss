@@ -55,7 +55,7 @@
 .split-view {
 	--splitGutter: #{shared.$gutter};
 	transition: --splitGutter shared.$edgeDuration shared.$ease;
-	&:has(> .split-divider:hover),
+	&:has(> .split-divider:is(:hover, [data-corner-hover])),
 	.is-resizing & {
 		--splitGutter: calc(#{shared.$gutter} * 12 / 7);
 	}
@@ -159,6 +159,7 @@
 		transition: opacity shared.$feedbackDuration;
 	}
 	&:hover span,
+	&[data-corner-hover] span,
 	.is-resizing & span {
 		opacity: 1;
 	}

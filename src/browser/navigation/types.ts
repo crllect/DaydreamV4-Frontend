@@ -39,6 +39,7 @@ export type NavigationSnapshot = {
 	committed: HistoryEntry;
 	pending?: NavigationCommand;
 	loading: boolean;
+	retainingDocument: boolean;
 	error?: { code: string; message: string; target?: LogicalTarget };
 	canGoBack: boolean;
 	canGoForward: boolean;

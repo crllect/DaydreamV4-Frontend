@@ -58,11 +58,11 @@
 		box-shadow: inset 0 0 0 1px var(--selectedTabBorder, rgb(from var(--glow) r g b / 0.2));
 		color: var(--selectedTabText, var(--subtext));
 	}
-	&.split-left.split-selected {
-		border-radius: ui.$radius 4px 4px ui.$radius;
+	&.split-left {
+		border-radius: ui.$radius ui.$splitRadius ui.$splitRadius ui.$radius;
 	}
-	&.split-right.split-selected {
-		border-radius: 4px ui.$radius ui.$radius 4px;
+	&.split-right {
+		border-radius: ui.$splitRadius ui.$radius ui.$radius ui.$splitRadius;
 	}
 	&.split-left:not(.split-selected)::after {
 		content: "";

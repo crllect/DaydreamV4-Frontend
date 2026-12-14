@@ -54,9 +54,6 @@ export const createToolbarControls = ( browser: ToolbarController ) => {
 			case "buttons":
 				return (
 					<>
-						<p>
-							Drag to rearrange. Tab layout controls move together.
-						</p>
 						<div class="customization-button-controls">
 							<div class="customization-button-order">
 								<For each={ buttonDrag.order() }>
@@ -111,9 +108,6 @@ export const createToolbarControls = ( browser: ToolbarController ) => {
 			case "tools":
 				return (
 					<>
-						<p>
-							Show your favorites. Drag to rearrange.
-						</p>
 						<For each={ drag.order() }>
 							{
 								( action ) => (
@@ -136,9 +130,6 @@ export const createToolbarControls = ( browser: ToolbarController ) => {
 								)
 							}
 						</For>
-						<p class="customization-note">
-							Hidden tools are always in the browser menu.
-						</p>
 					</>
 				);
 			case "apps":

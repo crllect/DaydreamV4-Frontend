@@ -54,7 +54,7 @@ export const createTabMenus = (
 				popupSize( popover ),
 				popupViewport( popover ),
 				spacing,
-				{ align: "end" }
+				{ align: current.kind === "site-info" ? "start" : "end" }
 			)
 			: clampPopup(
 				contextPoint ?? current,
@@ -114,7 +114,15 @@ export const createTabMenus = (
 		if ( event.key !== "Escape" ) return;
 
 		event.preventDefault();
+		closeMenu();
+	};
+
+	const closeMenu = () => {
+		const current = menu();
 		setMenu( undefined );
+		if ( current?.kind === "site-info" ) {
+			anchors.get( "site-info" )?.focus({ preventScroll: true });
+		}
 	};
 
 	const openMenu = (
@@ -223,6 +231,7 @@ export const createTabMenus = (
 
 	return {
 		openMenu,
+		closeMenu,
 		openSplitMenu,
 		openTabStripMenu,
 		registerMenuAnchor,

@@ -9,6 +9,8 @@ export const IconButton: Component<{
 	children: JSX.Element;
 	class?: string;
 	pressed?: boolean;
+	expanded?: boolean;
+	hasPopup?: JSX.AriaAttributes["aria-haspopup"];
 	menuTrigger?: Menu["trigger"];
 	ref?: ( element: HTMLButtonElement ) => void;
 	disabled?: boolean;
@@ -23,6 +25,8 @@ export const IconButton: Component<{
 		data-menu-trigger={ props.menuTrigger }
 		disabled={ props.disabled }
 		aria-pressed={ props.pressed }
+		aria-expanded={ props.expanded }
+		aria-haspopup={ props.hasPopup }
 		onClick={ props.onClick }
 		onContextMenu={ props.onContextMenu }
 	>

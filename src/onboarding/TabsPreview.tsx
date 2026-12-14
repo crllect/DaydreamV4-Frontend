@@ -1,5 +1,6 @@
 import { getTabPresentation } from "@browser/tabs/model/tabPresentation";
 import { BrowserShell } from "@components/BrowserShell";
+import { DevtoolsDock } from "@components/devtools/DevtoolsDock";
 import { InternalPage } from "@components/frame/InternalPage";
 import { type NewTabController, NewTabPage } from "@components/frame/NewTabPage";
 import BrowserMenus from "@components/menus/BrowserMenus";
@@ -35,21 +36,16 @@ export const TabsPreview = ( props: { pageController: NewTabController }) => {
 						<For each={ browser.displayedIds() }>
 							{
 								( id ) => {
-									const tab = () =>
-										browser.tabIndex().byId.get( id )!;
+									const tab = () => browser.tabIndex().byId.get( id )!;
 									return (
 										<div
 											class="page-pane"
 											classList={
 												{
-													"focused-pane":
-														browser.activeId() === id
+													"focused-pane": browser.activeId() === id
 												}
 											}
-											onPointerDown={
-												() =>
-													browser.selectTab( id )
-											}
+											onPointerDown={() => browser.selectTab( id ) }
 										>
 											<div class="pane-surface onboarding-browser-page">
 												<Show
@@ -111,6 +107,7 @@ export const TabsPreview = ( props: { pageController: NewTabController }) => {
 							}
 						</For>
 					</div>
+					<DevtoolsDock browser={ browser } />
 				</div>
 				<Show when={ browser.customizing() }>
 					<ToolbarCustomization browser={ browser } />

@@ -23,7 +23,7 @@
 		display: none;
 	}
 	&.bookmarks-bar-divider-top {
-		margin-top: 1px - ui.$gutter;
+		margin-top: -(ui.$gutter);
 		&.bookmarks-bar-divider-collapsed {
 			margin-top: -(ui.$gutter);
 		}
@@ -34,6 +34,7 @@
 		overflow: hidden;
 	}
 	&:hover,
+	&[data-corner-hover],
 	&:focus-visible,
 	&.is-bookmarks-bar-handle-dragging {
 		--bookmarksGutter: #{ui.$resizeGutter};
@@ -42,6 +43,7 @@
 		@include ui.resizeGrip($horizontal: true);
 	}
 	&:hover span,
+	&[data-corner-hover] span,
 	&:focus-visible span,
 	&.is-bookmarks-bar-handle-dragging span {
 		opacity: 1;
@@ -57,6 +59,10 @@
 	padding: 0 ui.$gap;
 	color: var(--subtext);
 	font-size: ui.$font;
+}
+
+:root[data-theme-background] .vertical-layout .bookmarks-bar.pane-surface {
+	margin-top: ui.$gutter;
 }
 
 .bookmarks-bar-items {

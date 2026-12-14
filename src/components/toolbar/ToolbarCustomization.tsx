@@ -99,9 +99,6 @@ const ToolbarCustomization = ( props: { browser: Browser }) => {
 					<h2>
 						Personalize Browser
 					</h2>
-					<p>
-						Make room for what you use.
-					</p>
 				</div>
 
 				<IconButton

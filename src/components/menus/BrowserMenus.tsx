@@ -7,6 +7,7 @@ import { GroupContextMenu } from "./GroupContextMenu";
 import { GroupEditor } from "./GroupEditor";
 import { NewTabContextMenu } from "./NewTabContextMenu";
 import { ProfileMenu } from "./ProfileMenu";
+import { SiteInfoMenu } from "./SiteInfoMenu";
 import { SplitMenu } from "./SplitMenu";
 import { TabContextMenu } from "./TabContextMenu";
 import { TabLayoutContextMenu } from "./TabLayoutContextMenu";
@@ -43,6 +44,9 @@ const BrowserMenus = ( props: { browser: Browser }) => {
 						}
 					>
 						<Switch>
+							<Match when={ current().kind === "site-info" }>
+								<SiteInfoMenu browser={ browser } />
+							</Match>
 							<Match when={ current().kind === "bookmarks-bar" }>
 								<BookmarksBarContextMenu browser={ browser } />
 							</Match>

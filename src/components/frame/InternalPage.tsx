@@ -3,7 +3,7 @@ import type { createBookmarkLibrary } from "@browser/bookmarks/bookmarkLibrary";
 import { type InternalPageId, internalPages, pageDetails, pagePath } from "@browser/internalPages/internalPages";
 import ArrowUpRight from "lucide-solid/icons/arrow-up-right";
 import Search from "lucide-solid/icons/search";
-import { For, Match, Switch, createSignal } from "solid-js";
+import { For, Match, Switch, createEffect, createSignal, on } from "solid-js";
 import { Dynamic } from "solid-js/web";
 import { BookmarksPage } from "./BookmarksPage";
 import { InternalBrand } from "./InternalBrand";
@@ -23,6 +23,7 @@ type InternalPageProps = {
 
 const DirectoryPages = ( props: InternalPageProps ) => {
 	const [ query, setQuery ] = createSignal( props.query );
+	createEffect( on(() => [ props.page, props.query ], () => setQuery( props.query ) ) );
 	const page = () => pageDetails( props.page );
 	const pages = () => internalPages.filter(( page ) => page.id !== "directory" );
 	return (

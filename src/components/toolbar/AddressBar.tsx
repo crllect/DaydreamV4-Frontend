@@ -12,7 +12,7 @@ import Bookmark from "lucide-solid/icons/bookmark";
 import Globe from "lucide-solid/icons/globe";
 import Lock from "lucide-solid/icons/lock";
 import Search from "lucide-solid/icons/search";
-import { For, Show, createEffect, createMemo, createSignal, createUniqueId, onCleanup } from "solid-js";
+import { For, Show, createEffect, createMemo, createSignal, createUniqueId, on, onCleanup } from "solid-js";
 import { Portal } from "solid-js/web";
 
 export const AddressBar = ( props: {
@@ -20,13 +20,20 @@ export const AddressBar = ( props: {
 	browser: Browser;
 	suggestionProvider?: OmniboxProvider;
 }) => {
-	const [ lockFilled, setLockFilled ] = createSignal( false );
+	const siteInfoOpen = () => props.browser.menu()?.kind === "site-info";
+	const openSiteInfo = ( event: MouseEvent ) => {
+		setExpanded( false );
+		props.browser.openMenu( "site-info", props.browser.activeId(), event, "site-info" );
+	};
 	const [ query, setQuery ] = createSignal( "" );
 	const [ edited, setEdited ] = createSignal( false );
 	const snapshot = createMemo(() => props.browser.navigationSnapshot() );
 	const currentURL = createMemo(() =>
 		snapshot().pending?.target.url ?? snapshot().committed.target.url
 	);
+	createEffect( on(() => [ props.browser.activeId(), currentURL() ], () => {
+		if ( siteInfoOpen() ) props.browser.setMenu( undefined );
+	}, { defer: true }) );
 	const addressValue = () => edited() ? query() : currentURL();
 	const [ focused, setFocused ] = createSignal( false );
 	const addressParts = createMemo(() => getAddressParts( currentURL() ) );
@@ -168,8 +175,13 @@ export const AddressBar = ( props: {
 			<IconButton
 				class="icon-fill-button lock-button"
 				title="Site information"
-				pressed={ lockFilled() }
-				onClick={() => setLockFilled(( value ) => !value ) }
+				ref={( element ) => props.browser.registerMenuAnchor( "site-info", element ) }
+				menuTrigger="site-info"
+				pressed={ siteInfoOpen() }
+				expanded={ siteInfoOpen() }
+				hasPopup="dialog"
+				onClick={ openSiteInfo }
+				onContextMenu={ openSiteInfo }
 			>
 				<Lock size={ 13 } />
 			</IconButton>

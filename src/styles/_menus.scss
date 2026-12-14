@@ -219,3 +219,34 @@
 	line-height: 1.35;
 	pointer-events: none;
 }
+
+.site-info-heading {
+	@include ui.row;
+	justify-content: space-between;
+	gap: ui.$gap;
+	padding: 0 4px 4px 10px;
+	font-size: ui.$font;
+}
+
+.site-info-details {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 8px 10px;
+	font-size: ui.$font;
+}
+
+.site-info-address {
+	color: var(--subtext);
+	font-size: ui.$fontSmall;
+	overflow-wrap: anywhere;
+	user-select: text;
+}
+
+.site-info-status {
+	@include ui.row;
+	align-items: flex-start;
+	gap: ui.$gutter;
+	color: var(--subtext);
+	svg { flex-shrink: 0; }
+}

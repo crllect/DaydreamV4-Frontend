@@ -40,7 +40,16 @@ const ToolbarExtras = ( props: {
 		<Show
 			when={ !props.extensionsOnly && props.browser.toolbar().devtools }
 		>
-			<IconButton title="DevTools">
+			<IconButton
+				title="DevTools"
+				pressed={
+					props
+						.browser
+						.devtools
+						.open()
+				}
+				onClick={ props.browser.devtools.toggle }
+			>
 				<CodeXml size={ 16 } />
 			</IconButton>
 		</Show>

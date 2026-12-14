@@ -38,7 +38,8 @@ export function createInternalPageActions (
 		binding: NavigationCommand,
 		change: InternalRouteRequest
 	) => void,
-	submit?: ( binding: NavigationCommand, value: string ) => void
+	submit?: ( binding: NavigationCommand, value: string ) => void,
+	showHelp?: ( binding: NavigationCommand ) => void
 ) {
 	return ( input: unknown, binding: NavigationCommand ) => {
 		if (
@@ -140,6 +141,9 @@ export function createInternalPageActions (
 						normalizeBrowserPreferences( message.value )
 					);
 				}
+				break;
+			case "show-help":
+				if ( binding.target.page === "settings" ) showHelp?.( binding );
 				break;
 			case "reset-data":
 				if ( binding.target.page === "settings" ) {

@@ -53,8 +53,7 @@ export function createNavigation (
 		code: string,
 		message: string
 	): NavigationResult => ({ status: "unavailable", code, message });
-	const tabFor = ( id: string ) =>
-		!disposed && !closed.has( id ) ? readTab( id ) : undefined;
+	const tabFor = ( id: string ) => !disposed && !closed.has( id ) ? readTab( id ) : undefined;
 	const save = ( id: string, navigation: SavedNavigation ) =>
 		commit( id, {
 			navigation,
@@ -89,8 +88,7 @@ export function createNavigation (
 					...command,
 					type: "failure",
 					code: "DOCUMENT_REPLACEMENT_REQUIRES_NEW_TRANSACTION",
-					message:
-						"A retained document requires a same-document acknowledgement"
+					message: "A retained document requires a same-document acknowledgement"
 				});
 				return;
 			}
@@ -146,9 +144,7 @@ export function createNavigation (
 			save( event.tabId, {
 				...tab.navigation,
 				entries: tab.navigation.entries.map(( entry ) =>
-					entry.id === command.entryId
-						? { ...entry, title: event.title }
-						: entry
+					entry.id === command.entryId ? { ...entry, title: event.title } : entry
 				)
 			});
 		} else if ( event.type === "complete" ) state.loading = false;
@@ -183,7 +179,7 @@ export function createNavigation (
 		to.hash = "";
 		const sameRouteDocument =
 			selected.kind === "internal" && resolved.target.kind === "internal"
-				? selected.page === resolved.target.page
+				? true // Built-in pages share one internal host document.
 				: selected.kind === "external"
 					&& resolved.target.kind === "external"
 					&& selected.url !== resolved.target.url
@@ -196,9 +192,7 @@ export function createNavigation (
 			&& sameRouteDocument;
 		const command: NavigationCommand = {
 			...binding,
-			documentId: sameDocument
-				? previous!.command.documentId
-				: crypto.randomUUID(),
+			documentId: sameDocument ? previous!.command.documentId : crypto.randomUUID(),
 			navigationId: crypto.randomUUID(),
 			entryId: mode === "push" || mode === "replace"
 				? crypto.randomUUID()
@@ -263,10 +257,9 @@ export function createNavigation (
 			};
 			return structuredClone({
 				committed: tab.navigation.entries[tab.navigation.index],
-				...( state && !state.committed && !state.error
-					? { pending: state.command }
-					: {}),
+				...( state && !state.committed && !state.error ? { pending: state.command } : {}),
 				loading: state?.loading ?? false,
+				retainingDocument: state?.sameDocument ?? false,
 				...( state?.error ? { error: state.error } : {}),
 				canGoBack: canLoad( tab.navigation.index - 1 ),
 				canGoForward: canLoad( tab.navigation.index + 1 ),
@@ -283,9 +276,7 @@ export function createNavigation (
 			),
 		submit ( id, input ) {
 			const resolved = resolveInput( input, protocols, search?.() );
-			return resolved.status === "resolved"
-				? begin( id, resolved.target, "push" )
-				: resolved;
+			return resolved.status === "resolved" ? begin( id, resolved.target, "push" ) : resolved;
 		},
 		back: ( id ) => traverse( id, -1 ),
 		forward: ( id ) => traverse( id, 1 ),

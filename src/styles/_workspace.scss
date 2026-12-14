@@ -25,12 +25,12 @@
 	transition:
 		--leftEdgeGutter ui.$edgeDuration ui.$ease,
 		--rightEdgeGutter ui.$edgeDuration ui.$ease;
-	&:has(> .workspace-edge-handle-left:hover),
+	&:has(> .workspace-edge-handle-left:is(:hover, [data-corner-hover])),
 	&:has(> .workspace-edge-handle-left:focus-visible),
 	.is-sidebar-resizing &:has(> .workspace-edge-handle-left:not([hidden])) {
 		--leftEdgeGutter: #{ui.$resizeGutter};
 	}
-	&:has(> .workspace-edge-handle-right:hover),
+	&:has(> .workspace-edge-handle-right:is(:hover, [data-corner-hover])),
 	&:has(> .workspace-edge-handle-right:focus-visible),
 	.is-customization-resizing &:has(> .workspace-edge-handle-right:not([hidden])) {
 		--rightEdgeGutter: #{ui.$resizeGutter};
@@ -63,6 +63,7 @@
 		@include ui.resizeGrip;
 	}
 	&:hover span,
+	&[data-corner-hover] span,
 	&:focus-visible span,
 	.is-sidebar-resizing &-left span,
 	.is-customization-resizing &-right span {

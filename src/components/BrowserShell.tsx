@@ -33,6 +33,8 @@ export const BrowserShell = (
 					"is-customization-resizing": browser
 						.customizationResize
 						.isResizing(),
+					"is-corner-resizing": browser.isCornerResizing(),
+					"is-devtools-resizing": browser.devtools.isResizing(),
 					"is-bookmarks-bar-dragging": browser.isBookmarksBarDragging(),
 					"has-browser-corner": cornerControlCount() > 0
 				}

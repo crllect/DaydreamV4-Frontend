@@ -27,6 +27,13 @@
 		background-origin: border-box;
 		backdrop-filter: var(--imagePanelFilter);
 	}
+	.tabbar,
+	.toolbar {
+		position: relative;
+		z-index: 1;
+		background: transparent;
+		box-shadow: none;
+	}
 	.tabbar-background {
 		background: var(--glassChrome);
 		backdrop-filter: var(--imageChromeFilter);

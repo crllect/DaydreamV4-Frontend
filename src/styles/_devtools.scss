@@ -1,0 +1,92 @@
+@use "shared" as ui;
+
+@include ui.lengthProperty("--bottomEdgeGutter");
+@include ui.lengthProperty("--devtoolsGutter");
+
+.page-area {
+	--bottomEdgeGutter: #{ui.$gutter};
+	position: relative;
+	padding-bottom: var(--bottomEdgeGutter);
+	transition: --bottomEdgeGutter ui.$edgeDuration ui.$ease;
+	&:has(> .devtools-edge-handle:is(:hover, [data-corner-hover])),
+	&:has(> .devtools-edge-handle:focus-visible),
+	.is-devtools-resizing &:has(> .devtools-edge-handle) {
+		--bottomEdgeGutter: #{ui.$resizeGutter};
+	}
+}
+
+.devtools-dock {
+	--devtoolsGutter: #{ui.$gutter};
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	flex-shrink: 0;
+	min-height: 0;
+	margin-top: var(--devtoolsGutter);
+	transition: --devtoolsGutter ui.$edgeDuration ui.$ease;
+	&:has(> .devtools-resizer:is(:hover, [data-corner-hover])),
+	&:has(> .devtools-resizer:focus-visible),
+	&.is-devtools-resizing {
+		--devtoolsGutter: #{ui.$resizeGutter};
+	}
+}
+
+.devtools-edge-handle,
+.devtools-resizer {
+	position: absolute;
+	z-index: 3;
+	padding: 0;
+	display: grid;
+	place-items: center;
+	background: transparent;
+	cursor: row-resize;
+	touch-action: none;
+	span { @include ui.resizeGrip(true); }
+	&:hover span,
+	&[data-corner-hover] span,
+	&:focus-visible span,
+	.is-devtools-resizing & span { opacity: 1; }
+}
+
+.devtools-edge-handle {
+	top: auto;
+	bottom: 0;
+	left: var(--leftEdgeGutter, ui.$gutter);
+	right: var(--rightEdgeGutter, ui.$gutter);
+	height: var(--bottomEdgeGutter);
+}
+
+.devtools-resizer {
+	top: calc(-1 * var(--devtoolsGutter));
+	left: 0;
+	right: 0;
+	height: var(--devtoolsGutter);
+}
+
+.devtools-panel {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	min-height: 0;
+	overflow: hidden;
+	border: 1px solid var(--line);
+	border-radius: ui.$radiusPanel;
+	background: var(--base);
+}
+
+.devtools-toolbar {
+	@include ui.row;
+	justify-content: space-between;
+	flex-shrink: 0;
+	gap: ui.$gap;
+	padding: 0 ui.$gutter;
+	border-bottom: 1px solid var(--line);
+	background: var(--mantle);
+	font-size: ui.$fontSmall;
+}
+
+.devtools-content {
+	flex: 1;
+	min-height: 0;
+	overflow: hidden;
+}
