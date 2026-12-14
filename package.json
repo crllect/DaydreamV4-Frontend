@@ -1,0 +1,48 @@
+{
+	"name": "@nightnetwork/daydream",
+	"version": "4.0.0",
+	"type": "module",
+	"scripts": {
+		"preinstall": "npx only-allow bun",
+		"dev": "bunx vite --host 0.0.0.0",
+		"dev:live": "node --experimental-strip-types --no-warnings devserver.ts",
+		"wisp": "node scripts/wispServer.mjs",
+		"check": "bunx tsc --noEmit",
+		"build:nova": "node scripts/buildNova.mjs",
+		"build": "bun run check && bun --bun run vite build --configLoader native",
+		"lint": "./trunk check",
+		"lint:all": "./trunk check --all",
+		"preview": "bunx vite preview --host 0.0.0.0",
+		"format": "bunx dprint fmt",
+		"format:check": "bunx dprint check"
+	},
+	"dependencies": {
+		"@mercuryworkshop/proxy-transports": "1.0.2",
+		"@mercuryworkshop/wisp-js": "0.5.3",
+		"@nightnetwork/nova": "file:src/packages/Nova/pkg",
+		"@noble/hashes": "1.8.0",
+		"@solidjs/router": "1.0.0",
+		"@terbiumos/tfs": "^1.0.24",
+		"image-dimensions": "2.6.0",
+		"lucide-solid": "^1.57.0",
+		"parse-domain": "8.2.2",
+		"solid-js": "^1.9.17"
+	},
+	"devDependencies": {
+		"@playwright/test": "^1.61.1",
+		"@types/node": "^26.6.5",
+		"dprint": "0.63.0",
+		"eslint-plugin-solid": "0.18.1",
+		"oxlint": "1.88.0",
+		"oxlint-tsgolint": "7.0.2004",
+		"sass-embedded": "^1.105.1",
+		"typescript": "^7.0.2",
+		"vite": "^8.3.4",
+		"vite-plugin-solid": "^2.11.14"
+	},
+	"packageManager": "bun@1.4.3",
+	"engines": {
+		"bun": ">=1.4.3",
+		"node": ">=22.12.0"
+	}
+}

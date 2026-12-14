@@ -1,0 +1,39 @@
+{
+	"$schema": "https://dprint.dev/schemas/v0.json",
+	"extends": "./.trunk/configs/formatter.json",
+	"includes": [
+		"src/**/*.{ts,tsx,scss}",
+		"vite.config.ts",
+		"**/*.json",
+		"index.html",
+		"pages/*.html",
+		"ai.md",
+		".trunk/**/*.{json,mjs,md}",
+		"tests/*.mjs",
+		"tests/css/**/*.{mjs,html}",
+		"tests/*.md",
+		"src/packages/Afterburner/**/*.{ts,tsx,js,jsx,mjs,cjs,json,md,html,css,scss,go,rs}",
+		"./*"
+	],
+	"excludes": [
+		"**/node_modules",
+		"**/dist",
+		"**/build",
+		"**/coverage",
+		"**/.cache",
+		"**/.git",
+		"src/packages/Afterburner/**/target",
+		"src/packages/Afterburner/**/out",
+		"src/packages/Afterburner/**/vendored",
+		"src/packages/Afterburner/**/vendor",
+		"src/packages/Afterburner/packages/core/rewriter/native/sample",
+		"src/packages/Afterburner/packages/core/rewriter/*.js",
+		"src/packages/Afterburner/packages/core/README.md",
+		"**/*.lock",
+		"**/*-lock.yaml",
+		"**/*.lockb",
+		"**/*-lock.json",
+		"spec/**/*",
+		"docs/**/*"
+	]
+}

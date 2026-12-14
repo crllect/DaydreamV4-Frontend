@@ -1,0 +1,319 @@
+@use "shared" as ui;
+
+.bookmarks-page {
+	display: flex;
+	flex-direction: column;
+	height: 100%;
+	color: var(--text);
+	font-size: 13px;
+}
+
+.bookmarks-header {
+	@include ui.row;
+	flex-shrink: 0;
+	gap: 10px;
+	padding: ui.$internalPagePadding;
+	border-bottom: 1px solid var(--line);
+	overflow-x: auto;
+	@include ui.scrollbar;
+	.internal-page-brand {
+		padding-right: 18px;
+		margin-right: 6px;
+		border-right: 1px solid var(--line);
+		font-size: 20px;
+	}
+	h1 {
+		margin: 0 10px 0 0;
+		font-size: 21px;
+		font-weight: 500;
+		letter-spacing: -0.5px;
+		color: var(--accent);
+		white-space: nowrap;
+	}
+	.icon-button {
+		@include ui.square(35px, 9px);
+		flex-shrink: 0;
+	}
+}
+
+.bookmarks-search {
+	margin-left: auto;
+	width: 240px;
+	min-width: 160px;
+	flex-shrink: 1;
+}
+
+.bookmarks-workspace {
+	display: flex;
+	flex: 1;
+	min-height: 0;
+}
+
+.bookmarks-folders {
+	width: 220px;
+	flex-shrink: 0;
+	padding: ui.$internalPagePadding;
+	border-right: 1px solid var(--line);
+	background: color-mix(in srgb, var(--surface0) 14%, transparent);
+	overflow: auto;
+	@include ui.scrollbar;
+	h2 {
+		font-size: 12px;
+		font-weight: 550;
+		color: var(--subtext);
+		margin: 0 0 ui.$internalPagePadding;
+	}
+	> nav > button {
+		@include ui.row;
+		gap: 9px;
+		width: 100%;
+		min-height: 39px;
+		margin-bottom: 5px;
+		padding: 0 11px;
+		text-align: left;
+		@include ui.pageNavigation($indicator: false);
+		span {
+			@include ui.truncate;
+			flex: 1;
+		}
+		svg {
+			flex-shrink: 0;
+		}
+		small {
+			color: var(--overlay);
+			font-variant-numeric: tabular-nums;
+			font-size: 11px;
+		}
+	}
+}
+
+.bookmarks-content {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	flex: 1;
+}
+
+.bookmarks-list-toolbar {
+	overflow-x: auto;
+	flex-shrink: 0;
+	@include ui.row;
+	gap: 12px;
+	padding: ui.$internalPagePadding;
+	border-bottom: 1px solid var(--line);
+	min-height: 53px;
+	h2 {
+		margin: 0;
+		font-size: 15px;
+		font-weight: 450;
+		white-space: nowrap;
+	}
+	> span {
+		font-size: 12px;
+		color: var(--overlay);
+		white-space: nowrap;
+	}
+	.page-select {
+		margin-left: auto;
+		max-width: 160px;
+		min-width: 90px;
+	}
+	.icon-button {
+		@include ui.square(29px, 6px);
+	}
+}
+
+.bookmarks-list {
+	flex: 1;
+	min-height: 0;
+	overflow-y: auto;
+	padding: ui.$internalPagePadding;
+	@include ui.scrollbar;
+}
+
+.bookmark-row {
+	@include ui.row;
+	min-height: 81px;
+	gap: 12px;
+	border-radius: 8px;
+	padding: 0 10px;
+	> .bookmark-details {
+		@include ui.row;
+		gap: 14px;
+		flex: 1;
+		min-width: 0;
+		color: var(--text);
+		text-decoration: none;
+		padding: 18px 0;
+		> span:last-child {
+			display: flex;
+			flex-direction: column;
+			gap: 6px;
+			min-width: 0;
+			strong {
+				@include ui.truncate;
+				font-size: 15px;
+				font-weight: 450;
+			}
+			small {
+				@include ui.truncate;
+				color: var(--overlay);
+				font-size: 12px;
+			}
+		}
+	}
+	> .icon-button {
+		@include ui.square(28px, 6px);
+		opacity: 0;
+	}
+	&:hover,
+	&:focus-within {
+		background: color-mix(in srgb, var(--surface0) 65%, transparent);
+		> .icon-button {
+			opacity: 1;
+		}
+	}
+}
+
+.bookmark-favicon {
+	@include ui.center;
+	width: 27px;
+	height: 27px;
+	flex-shrink: 0;
+	border-radius: 7px;
+	color: var(--accent);
+	background: color-mix(in srgb, var(--accent) 15%, var(--base));
+	box-shadow:
+		var(--lift),
+		0 1px 3px #0002;
+	font-weight: 650;
+}
+
+.bookmarks-list.grid-view {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+	align-content: start;
+	gap: 14px;
+	padding-top: ui.$internalPagePadding;
+	.bookmark-row {
+		border: 1px solid var(--line);
+		min-height: 95px;
+		padding: 0 14px;
+	}
+}
+
+.bookmark-folder-actions {
+	flex-shrink: 0;
+	display: flex;
+	gap: 4px;
+}
+
+.bookmark-row .page-select {
+	max-width: 130px;
+}
+
+.bookmarks-list.grid-view .bookmark-row {
+	flex-wrap: wrap;
+	padding-bottom: 10px;
+}
+
+.bookmark-folder-row {
+	@include ui.row;
+	@include ui.pageNavigation($indicator: false);
+	margin-bottom: 5px;
+	min-height: 39px;
+	padding-left: calc(min(var(--folder-depth, 0), 8) * 14px);
+	.bookmark-folder-toggle {
+		@include ui.center;
+		flex: 0 0 18px;
+		width: 18px;
+		height: 28px;
+		padding: 0;
+		color: var(--overlay);
+		border-radius: 4px;
+		svg {
+			transition: transform ui.$navigationDuration ui.$ease;
+		}
+		&[aria-expanded="true"] svg {
+			transform: rotate(90deg);
+		}
+		&:disabled {
+			opacity: 0;
+			pointer-events: none;
+		}
+		&:hover {
+			color: var(--text);
+		}
+	}
+	.bookmark-folder-select {
+		@include ui.row;
+		flex: 1;
+		min-width: 0;
+		gap: 9px;
+		height: 39px;
+		padding: 0 10px 0 3px;
+		text-align: left;
+		color: inherit;
+		span {
+			@include ui.truncate;
+			flex: 1;
+		}
+		svg {
+			flex-shrink: 0;
+		}
+		small {
+			color: var(--overlay);
+			font-size: 11px;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+}
+
+.bookmark-breadcrumbs {
+	@include ui.row;
+	flex-shrink: 0;
+	gap: 5px;
+	padding: 8px ui.$internalPagePadding;
+	overflow-x: auto;
+	color: var(--subtext);
+	font-size: 11px;
+	button {
+		flex-shrink: 0;
+		padding: 3px;
+		border-radius: 4px;
+		&:hover {
+			color: var(--text);
+		}
+	}
+	svg {
+		flex-shrink: 0;
+	}
+}
+
+.bookmark-subfolders {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+	gap: 10px;
+	padding: ui.$internalPagePadding;
+}
+
+.bookmark-subfolder {
+	@include ui.row;
+	gap: 9px;
+	padding: 12px;
+	min-width: 0;
+	border: 1px solid var(--line);
+	border-radius: ui.$radius;
+	color: var(--subtext);
+	span {
+		@include ui.truncate;
+		flex: 1;
+		text-align: left;
+	}
+	svg {
+		flex-shrink: 0;
+	}
+	&:hover {
+		color: var(--accent);
+	}
+}

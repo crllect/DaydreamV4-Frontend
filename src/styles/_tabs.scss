@@ -1,0 +1,203 @@
+@use "shared" as ui;
+
+.tab-scroll-shadow {
+	display: flex;
+	min-width: 0;
+	min-height: 0;
+}
+
+.tab-list {
+	@include ui.scrollbar;
+	position: relative;
+	display: flex;
+	min-width: 0;
+	gap: ui.$gap;
+	overscroll-behavior: contain;
+}
+
+.close-scroll-space {
+	position: absolute;
+	top: 0;
+	width: 1px;
+	height: 1px;
+	pointer-events: none;
+}
+
+.browser-tab {
+	@include ui.row;
+	position: relative;
+	gap: 8px;
+	height: ui.$row;
+	min-width: 0;
+	padding: 0 (ui.$gutter - 2px) 0 ui.$gutter;
+	flex: 1 0 150px;
+	max-width: 220px;
+	border-radius: ui.$radius;
+	cursor: default;
+	user-select: none;
+	touch-action: none;
+	color: var(--overlay);
+	transition: background ui.$feedbackDuration, color ui.$feedbackDuration;
+	&:hover {
+		background: var(--hover);
+		color: var(--subtext);
+	}
+	&.active {
+		background: var(--surface0);
+		color: var(--text);
+		box-shadow:
+			var(--lift),
+			var(--raise);
+	}
+	&.selected:not(.active),
+	&.split-selected:not(.active) {
+		background: var(
+			--selectedTabBackground,
+			color-mix(in srgb, var(--surface0) 20%, var(--crust))
+		);
+		box-shadow: inset 0 0 0 1px var(--selectedTabBorder, rgb(from var(--glow) r g b / 0.2));
+		color: var(--selectedTabText, var(--subtext));
+	}
+	&.split-left.split-selected {
+		border-radius: ui.$radius 4px 4px ui.$radius;
+	}
+	&.split-right.split-selected {
+		border-radius: 4px ui.$radius ui.$radius 4px;
+	}
+	&.split-left:not(.split-selected)::after {
+		content: "";
+		position: absolute;
+		background: var(--surface2);
+		pointer-events: none;
+	}
+	&.grouped::before {
+		content: "";
+		position: absolute;
+		background: var(--groupColor);
+	}
+	&.pinned .tab-close {
+		display: none;
+	}
+	&:hover .tab-close,
+	&.active .tab-close,
+	&.selected .tab-close {
+		opacity: 1;
+	}
+	&:hover .tab-menu-button,
+	&:focus-within .tab-menu-button {
+		display: flex;
+	}
+}
+
+.tab-favicon {
+	@include ui.center;
+	flex-shrink: 0;
+	color: var(--accentHover);
+	width: 17px;
+	opacity: 0.8;
+}
+
+.tab-number {
+	@include ui.center(inline-flex);
+	flex-shrink: 0;
+	width: 17px;
+	font-size: ui.$fontSmall;
+	font-weight: 600;
+	font-variant-numeric: tabular-nums;
+	color: var(--accent);
+	opacity: 1;
+}
+
+.tab-title {
+	@include ui.truncate;
+	font-size: ui.$font;
+	flex: 1;
+	min-width: 0;
+}
+
+.tab-close,
+.tab-menu-button {
+	@include ui.center;
+	@include ui.square(20px, ui.$radiusSmall);
+	padding: 0;
+	flex-shrink: 0;
+	color: var(--overlay);
+}
+
+.tab-close {
+	opacity: 0.45;
+	&:hover {
+		color: var(--text);
+	}
+}
+
+.tab-menu-button {
+	display: none;
+	width: 16px;
+	margin-right: -5px;
+	&:hover {
+		color: var(--text);
+	}
+}
+
+.ghost-close {
+	@include ui.center;
+	width: 19px;
+	flex-shrink: 0;
+	color: var(--overlay);
+}
+
+.pin-indicator {
+	flex-shrink: 0;
+	color: var(--accent);
+}
+
+.group-label {
+	@include ui.row;
+	--lift: inset 0 1px 0 #ffffff24;
+	touch-action: none;
+	flex-shrink: 0;
+	height: 24px;
+	min-width: 24px;
+	max-width: 180px;
+	background: var(--groupColor);
+	border-radius: 8px;
+	color: var(--groupOnColor, var(--onAccent));
+	box-shadow: var(--lift);
+	&.drag-hover-pending .group-toggle {
+		opacity: 0.4;
+	}
+}
+
+.group-toggle {
+	@include ui.row;
+	cursor: inherit;
+	padding: 0 8px;
+	height: 100%;
+	min-width: 20px;
+	font-size: ui.$fontSmall;
+	font-weight: 600;
+	color: inherit;
+	&:disabled {
+		opacity: 1;
+	}
+}
+
+.group-name {
+	@include ui.truncate;
+}
+
+.group-actions {
+	@include ui.center;
+	width: 22px;
+	flex-shrink: 0;
+	height: 100%;
+	color: inherit;
+	opacity: 0.65;
+	&:hover {
+		opacity: 1;
+	}
+	&:disabled {
+		opacity: 0.65;
+	}
+}

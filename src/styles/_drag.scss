@@ -1,0 +1,105 @@
+@use "shared" as ui;
+
+.drag-placeholder,
+.group-label.empty-group-preview,
+.browser-tab.empty-group-tab {
+	opacity: 0.4;
+	background: color-mix(in srgb, var(--overlay) 25%, var(--surface1)) !important;
+	box-shadow: none !important;
+}
+
+.drag-placeholder {
+	> * {
+		visibility: hidden;
+	}
+}
+
+.drag-ghost {
+	position: fixed;
+	left: 0;
+	top: 0;
+	z-index: 100;
+	pointer-events: none;
+	margin: 0;
+	border-radius: ui.$radius;
+	max-width: none;
+	box-shadow:
+		var(--lift),
+		var(--dragShadow) !important;
+	will-change: transform;
+	opacity: 0.98;
+	&.dropping {
+		transition:
+			transform ui.$edgeDuration ui.$ease,
+			width ui.$edgeDuration ui.$ease,
+			height ui.$edgeDuration ui.$ease,
+			box-shadow ui.$edgeDuration;
+		box-shadow: var(--lift) !important;
+	}
+	.vertical-layout & {
+		flex: none;
+	}
+	&.group-label {
+		margin: 0;
+	}
+}
+
+.group-label.empty-group-preview,
+.browser-tab.empty-group-tab {
+	color: var(--overlay);
+}
+
+.browser-tab.empty-group-tab {
+	pointer-events: none;
+}
+
+.group-label.empty-group-centered {
+	position: relative;
+	> button {
+		visibility: hidden;
+	}
+	> .group-empty-icon {
+		position: absolute;
+		left: 50%;
+		top: 50%;
+		transform: translate(-50%, -50%);
+	}
+}
+
+.is-dragging,
+.is-dragging * {
+	cursor: grabbing !important;
+	user-select: none !important;
+}
+
+.is-dragging .browser-tab:not(.drag-ghost) {
+	transition: none;
+}
+
+.is-dragging button {
+	pointer-events: none;
+}
+
+.is-resizing,
+.is-resizing *,
+.is-sidebar-resizing,
+.is-sidebar-resizing *,
+.is-customization-resizing,
+.is-customization-resizing * {
+	cursor: col-resize !important;
+	user-select: none !important;
+}
+
+.is-bookmarks-bar-dragging,
+.is-bookmarks-bar-dragging * {
+	cursor: row-resize !important;
+	user-select: none !important;
+}
+
+.is-dragging .page-frame,
+.is-resizing .page-frame,
+.is-bookmarks-bar-dragging .page-frame,
+.is-sidebar-resizing .page-frame,
+.is-customization-resizing .page-frame {
+	pointer-events: none;
+}

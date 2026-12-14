@@ -1,0 +1,243 @@
+@use "shared";
+
+.browser-corner {
+	@include shared.row;
+	gap: shared.$gutter;
+	position: absolute;
+	top: 0;
+	left: shared.$gutter;
+	height: shared.$headerHeight;
+	z-index: 2;
+}
+
+.logo {
+	@include shared.center;
+	width: shared.$control;
+	height: shared.$control;
+	flex-shrink: 0;
+	color: var(--subtext);
+	user-select: none;
+}
+
+.has-browser-corner {
+	&.horizontal-layout .tabbar,
+	&.vertical-layout .toolbar {
+		padding-left: calc(
+			var(--browser-corner-control-count) *
+				(#{shared.$control} + #{shared.$gutter}) + #{shared.$gutter}
+		);
+	}
+}
+
+.tabbar {
+	@include shared.row;
+	height: shared.$headerHeight;
+	flex-shrink: 0;
+	gap: shared.$gutter;
+	padding: 0 shared.$gutter;
+	.new-tab-button {
+		width: shared.$control;
+		justify-content: center;
+		padding: shared.$gap;
+		margin: 0;
+	}
+	&.new-tab-at-right .new-tab-button {
+		margin-left: auto;
+	}
+}
+
+.toolbar {
+	@include shared.row;
+	gap: shared.$gutter;
+	padding: 0 shared.$gutter;
+	height: shared.$headerHeight;
+	background: linear-gradient(var(--base), var(--mantle));
+	box-shadow: inset 0 1px 0 var(--line);
+	flex-shrink: 0;
+}
+
+.session-save-error {
+	@include shared.row;
+	justify-content: space-between;
+	gap: shared.$gutter;
+	padding: 8px 12px;
+	flex-shrink: 0;
+	font-size: shared.$font;
+	color: var(--text);
+	background: var(--mantle);
+	border-bottom: 1px solid var(--line);
+	min-width: 0;
+	overflow-wrap: anywhere;
+	span {
+		min-width: 0;
+	}
+	button {
+		flex-shrink: 0;
+		padding: 6px 10px;
+		border-radius: shared.$radius;
+		background: var(--surface0);
+		border: 1px solid var(--controlBorder);
+	}
+}
+
+.workspace-errors {
+	@include shared.scrollbar;
+	position: absolute;
+	z-index: 4;
+	right: shared.$gutter;
+	bottom: shared.$gutter;
+	width: min(480px, calc(100% - #{shared.$gutter} * 2));
+	max-height: calc(100% - #{shared.$gutter} * 2);
+	overflow: auto;
+	overscroll-behavior: contain;
+	border: 1px solid var(--line);
+	border-radius: shared.$radius;
+}
+
+.layout-controls,
+.navigation-controls,
+.toolbar-actions,
+.customizable-actions,
+.toolbar-extras,
+.toolbar-section {
+	@include shared.row;
+	gap: shared.$gutter;
+}
+
+.layout-controls,
+.navigation-controls,
+.toolbar-actions {
+	flex-shrink: 0;
+}
+
+.layout-controls,
+.navigation-controls {
+	&:empty {
+		display: none;
+	}
+}
+
+.layout-controls {
+	.icon-button {
+		padding: shared.$gutter;
+		&:disabled {
+			opacity: 1;
+		}
+	}
+}
+
+.toolbar-apps {
+	border-right: 1px solid var(--line);
+	padding-right: shared.$gutter;
+}
+
+.customizable-actions {
+	&:empty {
+		display: none;
+	}
+}
+
+.toolbar-extensions + .customizable-actions:not(:empty),
+.toolbar-extensions ~ .toolbar-extras,
+.customizable-actions:not(:empty) + .toolbar-extras,
+.toolbar-section + .toolbar-section {
+	border-left: 1px solid var(--line);
+	padding-left: shared.$gutter;
+}
+
+.navigation-controls {
+	.navigation-reload > svg {
+		transition: transform shared.$edgeDuration shared.$ease;
+	}
+	.navigation-reload:hover:not(:disabled) > svg {
+		transform: rotate(20deg);
+	}
+}
+
+.address-bar {
+	@include shared.row;
+	@include shared.sunken;
+	flex: 1;
+	gap: shared.$gutter;
+	min-width: 90px;
+	padding: 0 shared.$gutter;
+	height: shared.$control;
+	border-radius: shared.$radius;
+	color: var(--overlay);
+	transition: box-shadow shared.$controlDuration;
+	&:has(input:focus) {
+		@include shared.accentRing;
+		color: var(--accentHover);
+	}
+	> svg {
+		flex-shrink: 0;
+	}
+	.address-field {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+		height: 100%;
+		input {
+			width: 100%;
+		}
+	}
+	.has-address-display input {
+		color: transparent;
+	}
+	.address-display {
+		position: absolute;
+		inset: 0;
+		align-content: center;
+		pointer-events: none;
+		color: var(--overlay);
+		font-size: shared.$font;
+		white-space: pre;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+	.address-host {
+		color: var(--text);
+	}
+	input {
+		border: 0;
+		outline: none;
+		background: none;
+		height: 100%;
+		padding: 0;
+		flex: 1;
+		min-width: 0;
+		color: var(--text);
+		font-size: shared.$font;
+		&::placeholder {
+			color: var(--overlay);
+		}
+	}
+
+	.icon-button {
+		@include shared.square(24px, shared.$radiusSmall);
+		&.icon-fill-button {
+			color: var(--subtext);
+			> svg {
+				fill: currentColor;
+				fill-opacity: 0;
+				transition: fill-opacity shared.$feedbackDuration;
+			}
+			&:hover:not(:disabled) > svg {
+				fill-opacity: 0.25;
+			}
+			&.pressed > svg {
+				fill-opacity: 1;
+			}
+			&.pressed:hover:not(:disabled) > svg {
+				fill-opacity: 0.75;
+			}
+		}
+		&.lock-button {
+			color: var(--group-green);
+			margin-right: calc(-1 * shared.$gap);
+			> svg > path {
+				fill: none;
+			}
+		}
+	}
+}

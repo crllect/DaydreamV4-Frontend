@@ -1,0 +1,325 @@
+@use "../styles/shared";
+@use "../styles/internalPages";
+@use "../styles/settings";
+@use "../styles/toolbarCustomization";
+@use "../styles/searchEngineSelect";
+
+.onboarding-dialog {
+	width: min(780px, calc(100vw - 40px));
+	max-height: calc(100dvh - 40px);
+	padding: 26px;
+	border: 1px solid var(--popoverLine);
+	border-radius: 18px;
+	background:
+		radial-gradient(
+			ellipse at top left,
+			color-mix(in srgb, var(--accent) 7%, transparent),
+			transparent 65%
+		),
+		var(--mantle);
+	color: var(--text);
+	box-shadow: var(--popoverShadow);
+	font-size: 14px;
+	line-height: 1.55;
+	overflow: hidden;
+	&[open] {
+		display: flex;
+		flex-direction: column;
+	}
+	&::backdrop {
+		background: #0008;
+		backdrop-filter: blur(6px);
+	}
+	button {
+		&:focus-visible {
+			outline: 2px solid var(--accent);
+			outline-offset: 3px;
+		}
+	}
+	.daydream-wordmark {
+		display: inline-flex;
+		align-items: center;
+		font-style: italic;
+		font-weight: 700;
+		letter-spacing: -1px;
+	}
+	.daydream-wordmark > svg {
+		width: 1em;
+		height: 1em;
+		margin-right: -0.07em;
+	}
+}
+.onboarding-heading,
+.onboarding-footer,
+.onboarding-actions,
+.onboarding-progress {
+	display: flex;
+	align-items: center;
+}
+.onboarding-heading {
+	justify-content: space-between;
+	flex-shrink: 0;
+	margin-bottom: 22px;
+	> .daydream-wordmark {
+		font-size: 24px;
+	}
+	button {
+		display: flex;
+		padding: 5px;
+		color: var(--subtext);
+		&:hover {
+			background: var(--surface0);
+		}
+	}
+}
+.onboarding-highlight {
+	display: flex;
+	flex-direction: column;
+	min-height: 0;
+	overflow: auto;
+	@include shared.scrollbar;
+}
+.onboarding-copy {
+	order: -1;
+	flex-shrink: 0;
+	padding: 0 3px 16px;
+	h2 {
+		margin: 6px 0 10px;
+		font-size: 30px;
+		font-weight: 550;
+		letter-spacing: -0.8px;
+		line-height: 1.2;
+	}
+	p {
+		max-width: 620px;
+		margin: 0 0 12px;
+		color: var(--subtext);
+	}
+	.onboarding-hint {
+		font-size: 12px;
+		color: var(--overlay);
+	}
+}
+.onboarding-footer {
+	justify-content: space-between;
+	flex-shrink: 0;
+	gap: 12px;
+	padding-top: 20px;
+}
+.onboarding-progress {
+	gap: 5px;
+	i {
+		width: 5px;
+		height: 5px;
+		border-radius: 50%;
+		background: var(--line);
+		&.current {
+			background: var(--accent);
+		}
+	}
+	span {
+		margin-left: 7px;
+		font-size: 11px;
+		color: var(--subtext);
+		white-space: nowrap;
+	}
+}
+.onboarding-actions {
+	gap: 8px;
+	margin-left: auto;
+	button {
+		white-space: nowrap;
+		border-radius: shared.$radius;
+		padding: 9px 15px;
+	}
+	.onboarding-next {
+		min-width: 92px;
+		background: var(--accent);
+		color: var(--onAccent);
+		&:hover {
+			background: var(--accentHover);
+		}
+	}
+}
+.onboarding-feature {
+	flex-shrink: 0;
+	height: clamp(220px, 50dvh, 760px);
+	padding: 20px;
+	border: 1px solid var(--line);
+	border-radius: 12px;
+	background: var(--base);
+	overflow: auto;
+	@include shared.scrollbar;
+	font-size: 14px;
+	&:not([data-feature="tabs"]) {
+		.theme-options {
+			grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+			gap: 12px;
+		}
+		.theme-option {
+			grid-template-rows: 84px auto;
+			height: 132px;
+			padding: 10px;
+			font-size: 13px;
+		}
+		.theme-selection {
+			width: 19px;
+			height: 19px;
+		}
+		.layout-preview {
+			height: 94px;
+		}
+		.layout-option {
+			padding: 14px;
+			font-size: 14px;
+		}
+		.customization-row {
+			min-height: 46px;
+			font-size: 14px;
+		}
+		.section-toggle,
+		.customization-section-heading h3 {
+			font-size: 14px;
+		}
+	}
+	&[data-feature="tabs"] {
+		padding: 0;
+		overflow: hidden;
+		background: var(--mantle);
+	}
+	&[data-feature="vertical-tabs"] {
+		height: auto;
+	}
+	&[data-toolbar-customization] {
+		display: flex;
+		flex-direction: column;
+		height: auto;
+		padding: 0;
+		overflow: hidden;
+	}
+}
+.onboarding-browser {
+	height: 100%;
+	min-height: 0;
+	min-width: 0;
+	font-size: 1rem;
+	line-height: normal;
+	.new-tab-shortcuts {
+		display: none;
+	}
+}
+.onboarding-extensions {
+	margin-bottom: 12px;
+	padding: shared.$gap;
+	border: 1px solid var(--line);
+	border-radius: shared.$radius;
+	background: var(--mantle);
+	.popover-heading {
+		margin-top: 0;
+	}
+	ul {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+}
+.onboarding-extension {
+	position: relative;
+	display: flex;
+	align-items: center;
+	gap: 12px;
+	min-height: 58px;
+	padding: 8px 10px;
+	color: var(--text);
+	border-radius: shared.$radiusSmall;
+	cursor: pointer;
+	transition: background shared.$controlDuration;
+	&:hover {
+		background: var(--surface0);
+	}
+	input {
+		position: absolute;
+		opacity: 0;
+		width: 1px;
+		height: 1px;
+	}
+}
+.onboarding-extension-status {
+	margin: 8px 10px 4px;
+	font-size: 12px;
+	color: var(--subtext);
+}
+.onboarding-extension-icon {
+	flex: 0 0 28px;
+	object-fit: contain;
+}
+.onboarding-extension-copy {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	gap: 2px;
+	min-width: 0;
+	strong {
+		font-size: 14px;
+		font-weight: 550;
+	}
+	> span {
+		font-size: 12px;
+		color: var(--subtext);
+	}
+}
+.onboarding-toolbar-preview {
+	flex-shrink: 0;
+	border-bottom: 1px solid var(--line);
+	overflow-x: auto;
+	@include shared.scrollbar;
+	.browser-shell {
+		height: auto;
+		min-height: 0;
+		min-width: max-content;
+	}
+}
+.onboarding-feature[data-toolbar-customization] .onboarding-toolbar-controls {
+	padding: 16px 20px;
+	.customization-row {
+		min-height: 36px;
+	}
+	> p {
+		display: none;
+	}
+	.customization-button-controls {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+		gap: 20px;
+	}
+	.customization-button-toggles {
+		padding-left: 16px;
+		border-left: 1px solid var(--line);
+	}
+}
+
+.onboarding-layout-preferences {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 10px 20px;
+}
+
+:root[data-theme-background] {
+	.onboarding-dialog {
+		background: var(--glassCustomization);
+		background-origin: border-box;
+		backdrop-filter: var(--imagePanelFilter);
+	}
+	.onboarding-feature[data-toolbar-customization] {
+		background: var(--crust) var(--backgroundImage) center / cover no-repeat;
+		background-clip: padding-box;
+		clip-path: inset(0 round 12px);
+		.onboarding-toolbar-preview .browser-shell {
+			background: transparent;
+		}
+		.onboarding-toolbar-controls {
+			background: var(--glassCustomization);
+			backdrop-filter: var(--imagePanelFilter);
+		}
+	}
+}

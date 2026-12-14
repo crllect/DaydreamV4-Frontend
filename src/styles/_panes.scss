@@ -1,0 +1,165 @@
+@use "shared";
+
+@property --splitGutter {
+	syntax: "<length>";
+	inherits: true;
+	initial-value: #{shared.$gutter};
+}
+
+.page-panes {
+	display: flex;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+}
+
+.page-pane {
+	--find-gap: #{shared.$gutter};
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+}
+
+:root .page-pane.has-find > .pane-surface {
+	clip-path: var(--find-pane-clip);
+	border-color: transparent;
+}
+
+.find-pane-outline {
+	position: absolute;
+	inset: 0;
+	width: 100%;
+	height: 100%;
+	pointer-events: none;
+}
+
+.pane-surface {
+	display: flex;
+	flex-direction: column;
+	flex: 1;
+	min-width: 0;
+	min-height: 0;
+	overflow: hidden;
+	border-radius: shared.$radiusPanel;
+	background: var(--base);
+	border: 1px solid var(--line);
+}
+
+.background-pane {
+	display: none;
+}
+
+.split-view {
+	--splitGutter: #{shared.$gutter};
+	transition: --splitGutter shared.$edgeDuration shared.$ease;
+	&:has(> .split-divider:hover),
+	.is-resizing & {
+		--splitGutter: calc(#{shared.$gutter} * 12 / 7);
+	}
+	.left-pane {
+		flex: 0 0 calc(var(--splitRatio) - var(--splitGutter) / 2);
+	}
+}
+
+.right-pane {
+	order: 2;
+}
+
+.pane-toolbar {
+	@include shared.row;
+	justify-content: space-between;
+	height: shared.$row;
+	flex-shrink: 0;
+	padding: 0 shared.$gap 0 10px;
+	background: var(--mantle);
+	border-bottom: 1px solid var(--line);
+	.focused-pane & {
+		background: linear-gradient(var(--surface0), var(--base));
+	}
+	.icon-button {
+		@include shared.square(24px, shared.$radiusSmall);
+	}
+}
+
+.pane-title {
+	@include shared.row;
+	gap: shared.$gutter;
+	color: var(--subtext);
+	min-width: 0;
+	font-size: shared.$fontSmall;
+	padding: 3px 0;
+	span {
+		@include shared.truncate;
+	}
+	svg {
+		flex-shrink: 0;
+		color: var(--accentHover);
+	}
+}
+
+.pane-actions {
+	display: flex;
+	gap: shared.$gap;
+}
+
+.page-frame {
+	position: relative;
+	flex: 1;
+	width: 100%;
+	min-height: 0;
+	border: 0;
+	overflow: hidden;
+
+	> .session-save-error {
+		@include shared.scrollbar;
+		display: block;
+		position: absolute;
+		inset: auto 0 0;
+		max-height: 100%;
+		overflow: auto;
+		overscroll-behavior: contain;
+	}
+
+	.menu-open & {
+		pointer-events: none;
+	}
+}
+
+.internal-page-frame {
+	display: block;
+	width: 100%;
+	height: 100%;
+	border: 0;
+	background: transparent;
+
+	&.is-loading {
+		visibility: hidden;
+	}
+}
+
+.split-divider {
+	position: relative;
+	z-index: 1;
+	order: 1;
+	width: var(--splitGutter);
+	flex-shrink: 0;
+	display: grid;
+	place-items: center;
+	cursor: col-resize;
+	touch-action: none;
+	span {
+		height: 28px;
+		width: 2.5px;
+		border-radius: 2px;
+		background: var(--accent);
+		opacity: 0;
+		transition: opacity shared.$feedbackDuration;
+	}
+	&:hover span,
+	.is-resizing & span {
+		opacity: 1;
+	}
+}

@@ -1,0 +1,221 @@
+@use "shared" as ui;
+
+.popover {
+	@include ui.scrollbar;
+	position: fixed;
+	z-index: ui.$popoverLayer;
+	width: ui.$menuWidth;
+	max-width: calc(100vw - var(--ui-popoverEdge) - var(--ui-popoverEdge));
+	max-height: calc(100dvh - var(--popoverTop, var(--ui-popoverEdge)) - var(--ui-popoverEdge));
+	overflow: auto;
+	padding: ui.$popoverPadding;
+	@include ui.popoverSurface;
+}
+
+.popover.tab-menu,
+.popover.new-tab-menu {
+	width: ui.$tabMenuWidth;
+}
+
+.submenu-trigger {
+	> span {
+		flex: 1;
+	}
+	.submenu-chevron {
+		margin-left: auto;
+	}
+}
+
+.menu-submenu {
+	z-index: ui.$submenuLayer;
+}
+
+.popover-heading {
+	@include ui.truncate;
+	padding: 8px 10px 9px;
+	font-size: ui.$font;
+	font-weight: 600;
+	color: var(--text);
+	border-bottom: 1px solid var(--line);
+	margin-bottom: ui.$gap;
+}
+
+.menu-item {
+	@include ui.menuRow;
+}
+
+.menu-tab-title {
+	@include ui.truncate;
+	flex: 1;
+}
+
+.menu-divider {
+	height: 1px;
+	background: var(--line);
+	margin: ui.$gap;
+}
+
+.menu-label {
+	font-size: 9px;
+	color: var(--overlay);
+	padding: 8px 10px ui.$gap;
+	letter-spacing: 0.6px;
+}
+
+.color-swatch {
+	@include ui.square(11px, 3px);
+	background: var(--groupColor);
+	flex-shrink: 0;
+	margin: 0 2px;
+}
+
+.selected-marker {
+	color: var(--accent);
+	margin-left: auto;
+}
+
+.split-options {
+	@include ui.scrollbar;
+	max-height: 290px;
+	overflow: auto;
+	.split-left:has(+ .split-right) {
+		position: relative;
+		&::after {
+			content: "";
+			position: absolute;
+			left: 10px;
+			right: 10px;
+			bottom: 0;
+			height: 1px;
+			background: var(--accent);
+			pointer-events: none;
+		}
+	}
+}
+
+.group-form {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	padding: 8px;
+	label {
+		font-size: ui.$font;
+		font-weight: 600;
+		color: var(--text);
+	}
+	input {
+		@include ui.sunken;
+		width: 100%;
+		border: 0;
+		border-radius: ui.$radius;
+		height: ui.$row;
+		padding: 0 10px;
+		outline: none;
+		color: var(--text);
+		font-size: ui.$font;
+		&:focus {
+			@include ui.accentRing;
+		}
+	}
+}
+
+.color-picker {
+	display: flex;
+	gap: 8px;
+}
+
+.color-choice {
+	@include ui.square(26px, 8px);
+	padding: 0;
+	display: grid;
+	place-items: center;
+	span {
+		@include ui.square(16px, 5px);
+		background: var(--groupColor);
+		box-shadow: var(--lift);
+	}
+	&.selected {
+		box-shadow: 0 0 0 1.5px var(--groupColor);
+	}
+}
+
+.form-actions {
+	display: flex;
+	gap: ui.$gutter;
+	justify-content: flex-end;
+	padding-top: 3px;
+	button {
+		padding: 0 12px;
+		height: ui.$control;
+		border-radius: ui.$radius;
+		font-size: ui.$fontSmall;
+		color: var(--subtext);
+		&:hover {
+			background: var(--surface0);
+			color: var(--text);
+		}
+	}
+	.primary-button {
+		background: var(--accent);
+		color: var(--onAccent);
+		font-weight: 600;
+		box-shadow: var(--lift);
+		&:hover {
+			background: var(--accentHover);
+			color: var(--onAccentHover);
+		}
+	}
+}
+
+.profile-summary {
+	@include ui.row;
+	gap: 11px;
+	padding: 12px 9px;
+	.profile-avatar {
+		@include ui.square(38px, 50%);
+		display: grid;
+		place-items: center;
+		flex-shrink: 0;
+		background: var(--surface0);
+		border: 2px solid var(--accent);
+		color: var(--text);
+		font-size: 14px;
+		font-weight: 600;
+	}
+	.profile-details {
+		display: flex;
+		flex-direction: column;
+		gap: ui.$gap;
+		min-width: 0;
+		span {
+			@include ui.truncate;
+		}
+	}
+	.profile-name {
+		font-size: ui.$font;
+		font-weight: 600;
+		color: var(--text);
+	}
+	.profile-email {
+		font-size: ui.$fontSmall;
+		color: var(--overlay);
+	}
+}
+
+.tooltip {
+	position: fixed;
+	left: 0;
+	top: 0;
+	z-index: ui.$tooltipLayer;
+	visibility: hidden;
+	width: max-content;
+	max-width: calc(100vw - var(--ui-popoverEdge) - var(--ui-popoverEdge));
+	overflow-wrap: anywhere;
+	padding: 4px 8px;
+	@include ui.popoverSurface;
+	border-radius: ui.$radiusSmall;
+	color: var(--subtext);
+	font-size: ui.$fontSmall;
+	line-height: 1.35;
+	pointer-events: none;
+}

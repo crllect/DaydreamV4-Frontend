@@ -1,0 +1,73 @@
+{
+	"$schema": "../../node_modules/oxlint/configuration_schema.json",
+	"plugins": [
+		"typescript",
+		"unicorn",
+		"oxc",
+		"import",
+		"promise"
+	],
+	"jsPlugins": [
+		"eslint-plugin-solid"
+	],
+	"categories": {
+		"correctness": "error",
+		"suspicious": "warn",
+		"perf": "warn"
+	},
+	"rules": {
+		"eqeqeq": "error",
+		"func-style": [
+			"error",
+			"expression"
+		],
+		"import/no-cycle": "error",
+		"no-var": "error",
+		"prefer-arrow-callback": "error",
+		"prefer-const": "error",
+		"import/no-unassigned-import": [
+			"warn",
+			{
+				"allow": [
+					"**/*.scss"
+				]
+			}
+		],
+		"no-shadow": "off",
+		"no-unassigned-vars": "off",
+		"oxc/no-map-spread": "off",
+		"promise/always-return": "off",
+		"typescript/consistent-return": "off",
+		"typescript/no-unnecessary-boolean-literal-compare": "off",
+		"typescript/no-unsafe-type-assertion": "off",
+		"unicorn/consistent-function-scoping": "off",
+		"unicorn/prefer-add-event-listener": "off",
+		"solid/components-return-once": "error",
+		"solid/event-handlers": "error",
+		"solid/imports": "error",
+		"solid/jsx-no-duplicate-props": "error",
+		"solid/jsx-no-script-url": "error",
+		"solid/jsx-no-undef": "error",
+		"solid/no-destructure": "error",
+		"solid/no-innerhtml": "error",
+		"solid/no-react-deps": "error",
+		"solid/no-react-specific-props": "error",
+		"solid/no-unknown-namespaces": "error",
+		"solid/prefer-for": "error",
+		"solid/self-closing-comp": "error",
+		"solid/style-prop": "error"
+	},
+	"ignorePatterns": [
+		"dist/**"
+	],
+	"overrides": [
+		{
+			"files": [
+				"**/tests/**/*.mjs"
+			],
+			"rules": {
+				"no-await-in-loop": "off"
+			}
+		}
+	]
+}

@@ -1,0 +1,52 @@
+@use "shared" as ui;
+
+.search-engine-select {
+	display: inline-flex;
+	flex-shrink: 0;
+}
+
+.search-engine-trigger {
+	@include ui.row;
+	@include ui.toolbarButton;
+	gap: 8px;
+	padding: 6px 10px;
+	border-radius: ui.$radius;
+	font-size: ui.$font;
+	span {
+		@include ui.truncate;
+		max-width: 120px;
+	}
+	svg {
+		flex-shrink: 0;
+		color: var(--overlay);
+	}
+}
+
+.search-engine-popup {
+	@include ui.popoverSurface;
+	@include ui.scrollbar;
+	position: fixed;
+	inset: auto;
+	margin: 0;
+	width: ui.$searchEngineWidth;
+	max-width: calc(100vw - var(--ui-popoverEdge) - var(--ui-popoverEdge));
+	padding: ui.$popoverPadding;
+	border: 0;
+	overflow: auto;
+	color: var(--subtext);
+	button {
+		@include ui.menuRow;
+		justify-content: space-between;
+		&[aria-selected="true"] {
+			color: var(--accent);
+		}
+		svg {
+			visibility: hidden;
+			flex-shrink: 0;
+			color: var(--accent);
+		}
+		&[aria-selected="true"] svg {
+			visibility: visible;
+		}
+	}
+}

@@ -1,0 +1,11 @@
+node_modules/
+dist/
+.DS_Store
+AGENTS.md
+.claude/
+old-V3/
+.VSCodeCounter/
+*-lock.*
+yarn.lock
+reference/
+opfs-explorer/

@@ -1,0 +1,141 @@
+@use "shared" as ui;
+
+.omnibox-suggestions {
+	position: fixed;
+	z-index: ui.$popoverLayer;
+	overflow-y: auto;
+	padding: ui.$popoverPadding;
+	border: 0;
+	@include ui.popoverSurface;
+	@include ui.scrollbar;
+}
+
+.omnibox-suggestion,
+.tab-search-result {
+	@include ui.row;
+	@include ui.menuItemFeedback;
+	gap: 12px;
+	width: 100%;
+	padding: 11px;
+	text-align: left;
+	color: var(--text);
+	> svg {
+		flex-shrink: 0;
+		color: var(--subtext);
+	}
+	> span {
+		display: flex;
+		flex-direction: column;
+		gap: 4px;
+		min-width: 0;
+		flex: 1;
+		strong {
+			@include ui.truncate;
+			font-size: 13px;
+			font-weight: 450;
+		}
+		small {
+			@include ui.truncate;
+			color: var(--subtext);
+			font-size: 11px;
+		}
+	}
+	> small {
+		color: var(--accent);
+		font-size: 10px;
+	}
+}
+
+.tab-search-popover {
+	width: min(
+		ui.$tabSearchWidth,
+		calc(100vw - var(--ui-popoverEdge) - var(--ui-popoverEdge))
+	);
+}
+
+.tab-search-menu {
+	.popover-heading {
+		@include ui.row;
+		justify-content: space-between;
+		span {
+			color: var(--overlay);
+			font-size: 11px;
+		}
+	}
+}
+
+.tab-search-input {
+	@include ui.row;
+	gap: 10px;
+	padding: 9px 11px;
+	margin: 4px 6px 8px;
+	border-radius: ui.$radius;
+	border: 1px solid var(--controlBorder);
+	background: var(--surface0);
+	color: var(--subtext);
+	input {
+		width: 100%;
+		min-width: 0;
+		border: 0;
+		outline: 0;
+		background: transparent;
+		color: var(--text);
+		font-size: 13px;
+	}
+	&:focus-within {
+		border-color: var(--accent);
+	}
+}
+
+.tab-search-results {
+	max-height: min(360px, calc(100dvh - 170px));
+	overflow-y: auto;
+	@include ui.scrollbar;
+}
+
+.search-empty {
+	padding: 28px 12px;
+	text-align: center;
+	color: var(--overlay);
+	font-size: 13px;
+}
+
+.find-bar {
+	@include ui.row;
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	z-index: 1;
+	width: min(360px, calc(100% - (ui.$radiusPanel * 3 + ui.$gutter)));
+	height: 38px;
+	gap: 8px;
+	padding: 5px 7px 5px 12px;
+	border: 1px solid var(--line);
+	border-radius: ui.$radius;
+	background: var(--base);
+	box-shadow: var(--raise);
+	color: var(--subtext);
+	> svg {
+		flex-shrink: 0;
+	}
+	input {
+		flex: 1;
+		width: 0;
+		min-width: 0;
+		border: 0;
+		outline: 0;
+		padding: 6px 0;
+		color: var(--text);
+		background: transparent;
+		font-size: 13px;
+	}
+	.find-status {
+		font-size: 11px;
+		white-space: nowrap;
+		color: var(--overlay);
+	}
+	.icon-button {
+		@include ui.square(25px, ui.$radiusSmall);
+		flex-shrink: 0;
+	}
+}

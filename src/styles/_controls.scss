@@ -1,0 +1,79 @@
+@use "shared" as ui;
+
+.toggle-switch {
+	$width: 33px;
+	$height: 19px;
+	$padding: 2px;
+	$border: 1px;
+	$thumbSize: $height - 2 * ($padding + $border);
+
+	width: $width;
+	height: $height;
+	padding: $padding;
+	border-radius: 20px;
+	background: var(--surface2);
+	border: $border solid var(--controlBorder);
+	box-shadow: var(--sink);
+	flex-shrink: 0;
+	> .switch-thumb {
+		display: block;
+		width: $thumbSize;
+		height: $thumbSize;
+		border-radius: 50%;
+		background: var(--subtext);
+		box-shadow: inset 0 1px 0 #fff5, 0 1px 3px #0005;
+		transition: transform ui.$controlDuration;
+	}
+	&[aria-checked="true"],
+	input:checked + & {
+		background: var(--accent);
+		border-color: transparent;
+		> .switch-thumb {
+			transform: translateX($thumbSize);
+			background: var(--base);
+		}
+	}
+	input:focus-visible + & {
+		outline: 2px solid var(--accent);
+		outline-offset: 2px;
+	}
+}
+
+.icon-button {
+	@include ui.center(inline-flex);
+	@include ui.square(ui.$control);
+	flex-shrink: 0;
+	padding: ui.$gap;
+}
+
+.new-tab-button {
+	@include ui.row;
+	height: ui.$control;
+	flex-shrink: 0;
+	gap: 8px;
+	padding: 0 10px;
+	text-align: left;
+	font-size: ui.$font;
+	color: var(--subtext);
+	border-radius: ui.$radius;
+	margin-top: ui.$gap;
+}
+
+.icon-button:where(:not(.icon-fill-button)),
+.new-tab-button {
+	@include ui.toolbarButton;
+}
+
+.profile-button {
+	@include ui.square(26px, 50%);
+	display: grid;
+	place-items: center;
+	background: var(--surface0);
+	border: 1.5px solid var(--accent);
+	color: var(--text);
+	font-size: 10px;
+	font-weight: 600;
+	&:hover {
+		background: var(--surface1);
+	}
+}

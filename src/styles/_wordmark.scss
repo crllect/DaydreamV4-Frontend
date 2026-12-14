@@ -1,0 +1,16 @@
+@use "shared" as ui;
+
+.daydream-wordmark {
+	@include ui.center(inline-flex);
+	font-style: italic;
+	font-weight: 650;
+	letter-spacing: 0.5px;
+	line-height: 1.2;
+	white-space: nowrap;
+	svg {
+		width: 1.145833em;
+		height: 1.145833em;
+		translate: 0 -0.052083em;
+		flex-shrink: 0;
+	}
+}

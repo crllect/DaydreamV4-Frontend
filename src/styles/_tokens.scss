@@ -1,0 +1,59 @@
+@use "sass:math";
+
+$groupColors: "gray", "blue", "green", "orange", "purple" !default;
+$gutter: 7px !default;
+$internalPagePadding: $gutter * 2 !default;
+$tabGap: 6px !default;
+$gap: 4px !default;
+$control: 30px !default;
+$headerHeight: 44px !default;
+$row: 32px !default;
+$radius: 8px !default;
+$radiusSmall: 10px !default;
+$radiusPanel: $radius !default;
+$resizeGutter: math.div($gutter * 12, 7);
+$splitRadius: math.div($radius, 2);
+$font: 12px !default;
+$fontSmall: 11px !default;
+$ease: cubic-bezier(0.2, 0.8, 0.2, 1) !default;
+
+$feedbackDuration: 120ms !default;
+$controlDuration: 150ms !default;
+$edgeDuration: 160ms !default;
+$navigationDuration: 140ms !default;
+$indicatorDuration: 180ms !default;
+$popoverEdge: 8px !default;
+$popoverGap: 4px !default;
+$popoverPadding: 6px !default;
+$menuItemInset: 10px !default;
+$menuItemGap: 9px !default;
+$menuWidth: 250px !default;
+$tabMenuWidth: 300px !default;
+$tabSearchWidth: 360px !default;
+$searchEngineWidth: 190px !default;
+$suggestionsHeight: 380px !default;
+$popoverLayer: 120 !default;
+$submenuLayer: 121 !default;
+$tooltipLayer: 130 !default;
+$submenuOpenDelay: 120ms !default;
+$submenuCloseDelay: 160ms !default;
+$typeaheadDelay: 600ms !default;
+$tooltipDelay: 500ms !default;
+$tooltipOffset: 18px !default;
+
+@mixin runtimeProperties {
+	@each $name, $value in
+		(
+			popoverEdge: $popoverEdge,
+			popoverGap: $popoverGap,
+			popoverPadding: $popoverPadding,
+			suggestionsHeight: $suggestionsHeight,
+			submenuOpenDelay: $submenuOpenDelay,
+			submenuCloseDelay: $submenuCloseDelay,
+			typeaheadDelay: $typeaheadDelay,
+			tooltipDelay: $tooltipDelay,
+			tooltipOffset: $tooltipOffset
+		) {
+		--ui-#{$name}: #{$value};
+	}
+}

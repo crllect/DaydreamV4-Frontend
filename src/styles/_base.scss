@@ -1,0 +1,80 @@
+@use "shared" as ui;
+
+:root {
+	@include ui.runtimeProperties;
+	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+	color: var(--text, #cdd6f4);
+	background: var(--crust, #0c0c14);
+	font-synthesis: none;
+	color-scheme: var(--colorScheme, dark);
+	--lift: inset 0 1px 0 #ffffff0d;
+	--sink: inset 0 1px 2px #00000080;
+	--raise: 0 2px 6px #0006;
+}
+
+@each $name in ui.$groupColors {
+	.color-#{$name} {
+		--groupColor: var(--group-#{$name});
+		--groupOnColor: var(--groupOn-#{$name});
+	}
+}
+
+* {
+	box-sizing: border-box;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	*,
+	*::before,
+	*::after {
+		@include ui.reduceMotion;
+	}
+}
+
+:root[data-reduced-motion] {
+	*,
+	*::before,
+	*::after {
+		@include ui.reduceMotion;
+	}
+}
+
+body,
+.ui-body {
+	margin: 0;
+	user-select: none;
+}
+
+input,
+textarea,
+[contenteditable]:not([contenteditable="false"]),
+.settings-value,
+[role="alert"] {
+	user-select: text;
+}
+
+button,
+input {
+	font: inherit;
+	-webkit-tap-highlight-color: transparent;
+}
+
+button {
+	user-select: none;
+	cursor: pointer;
+	color: inherit;
+	border: 0;
+	background: none;
+	@include ui.controlTransitions;
+	&:disabled {
+		cursor: default;
+		opacity: 0.4;
+	}
+}
+
+button:focus-visible,
+input:focus-visible,
+[tabindex]:focus-visible {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}

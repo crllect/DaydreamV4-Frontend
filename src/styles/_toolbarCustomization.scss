@@ -1,0 +1,351 @@
+@use "shared" as ui;
+
+@include ui.lengthProperty("--customizationGutter");
+
+.toolbar-customization {
+	--customizationGutter: #{ui.$gutter};
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	flex: 0 0 var(--customization-width, 300px);
+	min-height: 0;
+	margin: 0 ui.$gutter ui.$gutter 0;
+	margin-left: calc(var(--customizationGutter) - ui.$gutter - 1px);
+	border: 1px solid var(--line);
+	border-radius: ui.$radiusPanel;
+	background: var(--base);
+	overflow: visible;
+	font-size: ui.$font;
+	color: var(--subtext);
+	transition: --customizationGutter ui.$edgeDuration ui.$ease;
+	&:has(> .customization-resizer:hover),
+	&:has(> .customization-resizer:focus-visible),
+	&.is-customization-resizing {
+		--customizationGutter: #{ui.$resizeGutter};
+	}
+	p {
+		margin: 0;
+		font-size: ui.$fontSmall;
+		color: var(--overlay);
+		line-height: 1.5;
+	}
+	h2 {
+		margin: 0;
+		font-size: 14px;
+		color: var(--text);
+	}
+}
+
+.customization-resizer {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	bottom: 0;
+	left: calc(-1 * var(--customizationGutter) - 1px);
+	width: calc(var(--customizationGutter) + 1px);
+	display: grid;
+	place-items: center;
+	cursor: col-resize;
+	touch-action: none;
+	span {
+		@include ui.resizeGrip;
+	}
+	&:hover span,
+	&:focus-visible span,
+	.is-customization-resizing & span {
+		opacity: 1;
+	}
+}
+
+.customization-heading {
+	@include ui.row;
+	position: relative;
+	justify-content: space-between;
+	gap: 8px;
+	padding: 16px 20px + ui.$gutter * 2 16px 16px;
+	border-bottom: 1px solid var(--line);
+	p {
+		margin-top: ui.$gap;
+	}
+}
+
+.customization-close {
+	@include ui.square(20px, ui.$radiusSmall);
+	position: absolute;
+	top: ui.$gutter;
+	right: ui.$gutter;
+	padding: 0;
+}
+
+.customization-body {
+	@include ui.scrollbar;
+	flex: 1;
+	min-height: 0;
+	overflow: auto;
+	scrollbar-gutter: stable;
+	padding: 0 14px 14px;
+}
+
+.customization-section {
+	padding: (ui.$gap * 3) 0;
+	&:not(:last-child) {
+		border-bottom: 1px solid var(--line);
+	}
+}
+
+.customization-section-content {
+	padding-top: (ui.$gap * 2);
+	> p:not(.customization-note) {
+		margin: -4px 0 10px;
+	}
+}
+
+.customization-collapse {
+	flex-shrink: 0;
+	padding: 3px 7px;
+	border-radius: ui.$radius;
+	font-size: ui.$fontSmall;
+	color: var(--subtext);
+	white-space: nowrap;
+	&:hover:not(:disabled) {
+		background: var(--surface0);
+		color: var(--text);
+	}
+}
+
+.customization-section-heading {
+	@include ui.row;
+	gap: 4px;
+	min-height: 30px;
+	padding: 0 (ui.$gap * 2);
+	h3 {
+		flex: 1;
+		min-width: 0;
+		margin: 0;
+		font-size: ui.$font;
+		color: var(--text);
+	}
+	button:disabled {
+		opacity: 0.4;
+	}
+	.section-toggle:disabled {
+		opacity: 1;
+	}
+}
+
+.section-toggle {
+	@include ui.row;
+	width: 100%;
+	gap: 10px;
+	min-height: ui.$control;
+	padding: 4px 0;
+	text-align: left;
+	font-weight: 600;
+	color: inherit;
+	svg {
+		flex-shrink: 0;
+		transition: rotate ui.$feedbackDuration;
+		&.collapsed {
+			rotate: -90deg;
+		}
+	}
+}
+
+.layout-options {
+	display: flex;
+	gap: ui.$gap * 2;
+	margin-bottom: ui.$gap * 2;
+}
+
+.layout-option {
+	flex: 1;
+	padding: 10px;
+	border: 1px solid var(--line);
+	border-radius: ui.$radius;
+	font-size: ui.$fontSmall;
+	background: var(--mantle);
+	&:disabled {
+		opacity: 1;
+	}
+	&:hover {
+		background: var(--surface0);
+	}
+	&.selected {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+}
+
+.layout-preview {
+	display: flex;
+	gap: 3px;
+	height: 42px;
+	padding: 5px;
+	margin-bottom: 8px;
+	border: 1px solid var(--line);
+	border-radius: 5px;
+	background: var(--crust);
+	i {
+		width: 24px;
+		height: 7px;
+		border-radius: 2px;
+		background: var(--surface1);
+	}
+	i:first-child {
+		background: var(--accent);
+	}
+	&.preview-vertical {
+		flex-direction: column;
+	}
+}
+
+.customization-row {
+	position: relative;
+	@include ui.row;
+	gap: 10px;
+	flex: 1;
+	min-width: 0;
+	min-height: 38px;
+	padding: 0 (ui.$gap * 2);
+	border-radius: ui.$radiusSmall;
+	cursor: pointer;
+	&:hover {
+		background: var(--hover);
+	}
+	&.disabled {
+		opacity: 0.4;
+		cursor: default;
+		&:hover {
+			background: none;
+		}
+	}
+	> svg {
+		flex-shrink: 0;
+		color: var(--accentHover);
+	}
+	> span:first-of-type {
+		flex: 1;
+	}
+	input {
+		position: absolute;
+		opacity: 0;
+		width: 1px;
+		height: 1px;
+	}
+}
+
+.customization-tool {
+	position: relative;
+	@include ui.row;
+	gap: ui.$gap;
+	border-radius: ui.$radiusSmall;
+	user-select: none;
+	&.dragging {
+		opacity: 0.18;
+	}
+	&.reorder-disabled {
+		.tool-grip,
+		.customization-row > svg,
+		.customization-row > span:first-of-type {
+			opacity: 0.4;
+		}
+		.tool-grip {
+			cursor: default;
+		}
+	}
+	.tool-grip {
+		color: var(--overlay);
+		flex-shrink: 0;
+		cursor: grab;
+		touch-action: none;
+	}
+	.customization-row > span:first-of-type {
+		padding-right: 22px;
+	}
+	.tool-order {
+		position: absolute;
+		right: 40px;
+		display: flex;
+		flex-direction: column;
+	}
+	.icon-button {
+		width: 18px;
+		height: 18px;
+		border-radius: 4px;
+		padding: 0;
+	}
+}
+
+.customization-drag-ghost {
+	position: fixed;
+	z-index: 100;
+	margin: 0;
+	pointer-events: none;
+	background: var(--base);
+	box-shadow:
+		var(--customizationShadow),
+		inset 0 0 0 1px var(--line);
+	color: var(--subtext);
+	font-size: ui.$font;
+	will-change: transform;
+	.customization-row:hover {
+		background: none;
+	}
+}
+
+.customization-note {
+	padding: 14px ui.$gap 0;
+}
+
+.customization-footer {
+	@include ui.row;
+	justify-content: space-between;
+	padding: 12px 14px;
+	button {
+		height: ui.$control;
+		padding: 0 10px;
+		border-radius: ui.$radius;
+		font-size: ui.$fontSmall;
+		&:disabled {
+			opacity: 1;
+		}
+	}
+	button:hover {
+		background: var(--surface0);
+	}
+	.customization-done {
+		background: var(--accent);
+		color: var(--onAccent);
+		font-weight: 600;
+		&:hover {
+			background: var(--accentHover);
+			color: var(--onAccentHover);
+		}
+	}
+}
+
+.customization-row:has(input:focus-visible) {
+	outline: 2px solid var(--accent);
+	outline-offset: 2px;
+}
+
+.customization-controls {
+	font-size: ui.$font;
+	color: var(--subtext);
+	h3,
+	p {
+		margin: 0;
+	}
+	h3 {
+		font-size: ui.$font;
+		color: var(--text);
+	}
+	p {
+		font-size: ui.$fontSmall;
+		color: var(--overlay);
+		line-height: 1.5;
+	}
+	> .page-button {
+		margin-top: 16px;
+	}
+}

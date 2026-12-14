@@ -1,0 +1,579 @@
+#!/bin/bash
+
+set -euo pipefail
+
+readonly TRUNK_LAUNCHER_VERSION="1.3.5"
+
+readonly SUCCESS_MARK="\033[0;32m✔\033[0m"
+readonly FAIL_MARK="\033[0;31m✘\033[0m"
+readonly PROGRESS_MARKS=("⡿" "⢿" "⣻" "⣽" "⣾" "⣷" "⣯" "⣟")
+
+readonly launcherTmpRoot="${TMPDIR:-/tmp}"
+
+TRUNK_FLAKY_TESTS_INVOCATION=false
+if [[ ${1:-} =~ ^(flakytests|ft)$ ]]; then
+	TRUNK_FLAKY_TESTS_INVOCATION=true
+fi
+readonly TRUNK_FLAKY_TESTS_INVOCATION
+
+readonly FLAKY_TESTS_VERSION="${TRUNK_ANALYTICS_CLI_VERSION:-}"
+if [[ ${TRUNK_FLAKY_TESTS_INVOCATION} == true && -n ${FLAKY_TESTS_VERSION} &&
+	! ${FLAKY_TESTS_VERSION} =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+	echo -e "${FAIL_MARK} TRUNK_ANALYTICS_CLI_VERSION=${FLAKY_TESTS_VERSION} is not a version (e.g. 0.16.0)."
+	exit 1
+fi
+
+KERNEL=$(uname | tr "[:upper:]" "[:lower:]")
+if [[ ${KERNEL} == mingw64* || ${KERNEL} == msys* ]]; then
+	KERNEL="mingw"
+fi
+readonly KERNEL
+
+MACHINE=$(uname -m)
+if [[ ${MACHINE} == "aarch64" ]]; then
+	MACHINE="arm64"
+fi
+readonly MACHINE
+
+PLATFORM="${KERNEL}-${MACHINE}"
+
+PLATFORM_UNDERSCORE="${KERNEL}_${MACHINE}"
+readonly PLATFORM_UNDERSCORE
+
+readonly CLEAR_LAST_MSG="\033[1F\033[0K"
+
+if [[ ${CI:-} == true && -z ${TRUNK_LAUNCHER_QUIET:-} ]]; then
+	TRUNK_LAUNCHER_QUIET=1
+else
+	TRUNK_LAUNCHER_QUIET=${TRUNK_LAUNCHER_QUIET:-${TRUNK_QUIET:-false}}
+fi
+
+readonly TRUNK_LAUNCHER_DEBUG
+
+TRUNK_CACHE="${TRUNK_CACHE:-}"
+if [[ -n ${TRUNK_CACHE} ]]; then
+	:
+elif [[ -n ${XDG_CACHE_HOME:-} ]]; then
+	TRUNK_CACHE="${XDG_CACHE_HOME}/trunk"
+else
+	TRUNK_CACHE="${HOME}/.cache/trunk"
+fi
+readonly TRUNK_CACHE
+CLI_DIR="${TRUNK_CACHE}/cli"
+if [[ ${TRUNK_FLAKY_TESTS_INVOCATION} == true ]]; then
+	CLI_DIR="${TRUNK_CACHE}/flaky-tests-cli"
+fi
+readonly CLI_DIR
+mkdir -p "${CLI_DIR}"
+
+readonly MINIMUM_MACOS_VERSION="10.15"
+version_at_least() {
+	local actual=() minimum=() index actual_part minimum_part
+	IFS=. read -r -a actual <<<"${1%%-*}"
+	IFS=. read -r -a minimum <<<"${2%%-*}"
+	for index in 0 1 2; do
+		actual_part=${actual[index]:-0}
+		minimum_part=${minimum[index]:-0}
+		if ((10#${actual_part} > 10#${minimum_part})); then
+			return 0
+		elif ((10#${actual_part} < 10#${minimum_part})); then
+			return 1
+		fi
+	done
+	return 0
+}
+
+check_darwin_version() {
+	local osx_version
+	osx_version="$(sw_vers -productVersion)"
+
+	if version_at_least "${osx_version}" "${MINIMUM_MACOS_VERSION}"; then
+		return
+	fi
+
+	echo -e "${FAIL_MARK} Trunk requires at least MacOS ${MINIMUM_MACOS_VERSION}" \
+		"(yours is ${osx_version}). See https://docs.trunk.io for more info."
+	exit 1
+}
+
+check_os() {
+	if [[ ${PLATFORM} == "darwin-x86_64" || ${PLATFORM} == "darwin-arm64" ]]; then
+		check_darwin_version
+	elif [[ ${PLATFORM} == "linux-x86_64" || ${PLATFORM} == "linux-arm64" || ${PLATFORM} == "windows-x86_64" || ${PLATFORM} == "mingw-x86_64" ]]; then
+		:
+	else
+		echo -e "${FAIL_MARK} Trunk is only supported on Linux (x86_64, arm64), MacOS (x86_64, arm64), and Windows (x86_64)." \
+			"See https://docs.trunk.io for more info."
+		exit 1
+	fi
+}
+
+check_os_flaky_tests() {
+	case "${PLATFORM}" in
+	darwin-arm64) PLATFORM="aarch64-apple-darwin" ;;
+	darwin-x86_64) PLATFORM="x86_64-apple-darwin" ;;
+	linux-arm64) PLATFORM="aarch64-unknown-linux" ;;
+	linux-x86_64) PLATFORM="x86_64-unknown-linux" ;;
+	*)
+		echo -e "${FAIL_MARK} Trunk Flaky Tests CLI is only supported on Linux (x86_64, arm64) and MacOS (x86_64, arm64)." \
+			"See https://docs.trunk.io for more info."
+		exit 1
+		;;
+	esac
+}
+
+if [[ ${TRUNK_FLAKY_TESTS_INVOCATION} == true ]]; then
+	check_os_flaky_tests
+else
+	check_os
+fi
+readonly PLATFORM
+
+launcherLogRoot="${launcherTmpRoot}/trunk-$(
+	set -e
+	id -u
+)/launcher_logs"
+readonly launcherLogRoot
+mkdir -p "${launcherLogRoot}"
+TRUNK_TMPDIR=$(mktemp -d "${launcherLogRoot}/run.XXXXXXXXXX")
+readonly TRUNK_TMPDIR
+
+TOOL_TMPDIR=$(mktemp -d "${CLI_DIR}/tmp.XXXXXXXXXX")
+readonly TOOL_TMPDIR
+
+launcherOutputRedirected=false
+restore_output() {
+	if [[ ${launcherOutputRedirected} == true ]]; then
+		exec 1>&3 3>&- 2>&4 4>&-
+		launcherOutputRedirected=false
+	fi
+}
+
+cleanup() {
+	local status="${1}"
+	restore_output
+	if [[ ${status} != 0 && -f ${TRUNK_TMPDIR}/launcher.log ]]; then
+		cat "${TRUNK_TMPDIR}/launcher.log" >&2
+	fi
+	rm -rf "${TOOL_TMPDIR}"
+	if [[ ${status} == 0 ]]; then
+		rm -rf "${TRUNK_TMPDIR}"
+	fi
+}
+trap 'cleanup "$?"' EXIT
+
+if [[ ${TRUNK_LAUNCHER_QUIET} != false ]]; then
+	exec 3>&1 4>&2 >"${TRUNK_TMPDIR}/launcher.log" 2>&1
+	launcherOutputRedirected=true
+fi
+
+dt_str() { date +"%Y-%m-%d-%H-%M-%S%z"; }
+
+LAUNCHER_TMPDIR="${TOOL_TMPDIR}/launcher"
+readonly LAUNCHER_TMPDIR
+mkdir -p "${LAUNCHER_TMPDIR}"
+
+if [[ -n ${TRUNK_LAUNCHER_DEBUG:-} ]]; then
+	set -x
+fi
+
+lawk() {
+	awk 'BEGIN{ORS="";}{gsub(/\r/, "", $0)}'"${1}" "${@:2}"
+}
+awk_test() {
+	if [[ $(
+		set -e
+		printf 'k1: v1\n \tk2: v2\r\n' | lawk '/[ \t]+k2:/{print $2}'
+	) == 'v2' &&
+	$(
+		set -e
+		printf 'k1: v1\r\n\t k2: v2\r\n' | lawk '/[ \t]+k2:/{print $2}'
+	) == 'v2' ]]; then
+		return
+	fi
+
+	echo -e "${FAIL_MARK} Trunk does not work with your awk;" \
+		"please report this at https://slack.trunk.io."
+	echo -e "Your version of awk is:"
+	awk --version || awk -Wversion
+	exit 1
+}
+awk_test
+
+readonly CURL_FLAGS="${CURL_FLAGS:- -vvv --max-time 120 --retry 3 --fail --location}"
+readonly WGET_FLAGS="${WGET_FLAGS:- --verbose --tries=3 --limit-rate=10M}"
+read -r -a curlOptions <<<"${CURL_FLAGS}"
+read -r -a wgetOptions <<<"${WGET_FLAGS}"
+readonly -a curlOptions wgetOptions
+TMP_DOWNLOAD_LOG="${TRUNK_TMPDIR}/download-$(
+	set -e
+	dt_str
+).log"
+readonly TMP_DOWNLOAD_LOG
+
+if command -v wget &>/dev/null; then
+	download_cmd() {
+		local url="${1}"
+		local output_to="${2}"
+		cat >>"${TMP_DOWNLOAD_LOG}" <<EOF
+Using wget to download '${url}' to '${output_to}'
+
+Is Trunk up?: https://status.trunk.io
+
+WGET_FLAGS: ${WGET_FLAGS}
+
+wget --version:
+$(wget --version 2>&1)
+
+EOF
+
+		if wget --help 2>&1 | grep BusyBox; then
+			wget "${url}" -O "${output_to}" 2>>"${TMP_DOWNLOAD_LOG}" &
+		else
+			wget "${wgetOptions[@]}" "${url}" --output-document "${output_to}" 2>>"${TMP_DOWNLOAD_LOG}" &
+		fi
+	}
+elif command -v curl &>/dev/null; then
+	download_cmd() {
+		local url="${1}"
+		local output_to="${2}"
+		cat >>"${TMP_DOWNLOAD_LOG}" <<EOF
+Using curl to download '${url}' to '${output_to}'
+
+Is Trunk up?: https://status.trunk.io
+
+CURL_FLAGS: ${CURL_FLAGS}
+
+curl --version:
+$(curl --version)
+
+EOF
+
+		curl "${curlOptions[@]}" "${url}" --output "${output_to}" 2>>"${TMP_DOWNLOAD_LOG}" &
+	}
+else
+	download_cmd() {
+		echo -e "${FAIL_MARK} Cannot download '${1}'; please install curl or wget." >&2
+		exit 1
+	}
+fi
+
+download_url() {
+	local url="${1}"
+	local output_to="${2}"
+	local progress_message="${3:-}"
+
+	if [[ -n ${progress_message} ]]; then
+		echo -e "${PROGRESS_MARKS[0]} ${progress_message}..."
+	fi
+
+	download_cmd "${url}" "${output_to}"
+	local download_pid="$!"
+
+	local i_prog=0
+	while [[ -d "/proc/${download_pid}" && -n ${progress_message} ]]; do
+		echo -e "${CLEAR_LAST_MSG}${PROGRESS_MARKS[${i_prog}]} ${progress_message}..."
+		sleep 0.2
+		i_prog=$(((i_prog + 1) % ${#PROGRESS_MARKS[@]}))
+	done
+
+	local download_log
+	if ! wait "${download_pid}"; then
+		download_log="${TRUNK_TMPDIR}/launcher-download-$(
+			set -e
+			dt_str
+		).log"
+		mv "${TMP_DOWNLOAD_LOG}" "${download_log}"
+		echo -e "${CLEAR_LAST_MSG}${FAIL_MARK} ${progress_message}... FAILED (see ${download_log})"
+		echo -e "Please check your connection and try again." \
+			"If you continue to see this error message," \
+			"consider reporting it to us at https://slack.trunk.io."
+		exit 1
+	fi
+
+	if [[ -n ${progress_message} ]]; then
+		echo -e "${CLEAR_LAST_MSG}${SUCCESS_MARK} ${progress_message}... done"
+	fi
+
+}
+
+if command -v sha256sum &>/dev/null; then
+	:
+elif command -v shasum &>/dev/null; then
+	sha256sum() { shasum -a 256 "$@"; }
+else
+	sha256sum() {
+		echo -e "${FAIL_MARK} Cannot compute sha256; please install sha256sum or shasum"
+		exit 1
+	}
+fi
+
+trunk_yaml_abspath() {
+	local repo_head
+	local cwd
+	local launcher_dir
+	launcher_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd -P)
+
+	if [[ -f ${launcher_dir}/trunk.yaml ]]; then
+		echo "${launcher_dir}/trunk.yaml"
+	elif repo_head=$(git rev-parse --show-toplevel 2>/dev/null) && [[ -f ${repo_head}/.trunk/trunk.yaml ]]; then
+		echo "${repo_head}/.trunk/trunk.yaml"
+	elif [[ -f .trunk/trunk.yaml ]]; then
+		cwd="$(pwd)"
+		echo "${cwd}/.trunk/trunk.yaml"
+	else
+		echo ""
+	fi
+}
+
+read_cli_version_from() {
+	local config_abspath="${1}"
+	local cli_version
+
+	cli_version="$(
+		set -e
+		lawk '
+			/^cli:[ \t]*($|#)/ {
+				in_cli = 1;
+				next
+			}
+
+			/^[^ \t#]/ {
+				in_cli = 0
+			}
+
+			in_cli && /^[ \t]+version:/ {
+				value = $2
+				gsub(/[\047\042]/, "", value)
+				print value
+				exit
+			}
+    	' "${config_abspath}"
+	)"
+	if [[ -z ${cli_version} ]]; then
+		echo -e "${FAIL_MARK} Invalid .trunk/trunk.yaml, no cli version found." \
+			"See https://docs.trunk.io for more info." >&2
+		exit 1
+	fi
+
+	echo "${cli_version}"
+}
+
+download_cli() {
+	local dl_version="${1}"
+	local expected_sha256="${2}"
+	local actual_sha256
+
+	local TMP_INSTALL_DIR="${LAUNCHER_TMPDIR}/install"
+	local URL
+	local DOWNLOAD_TAR_GZ="${TMP_INSTALL_DIR}/download-${dl_version}.tar.gz"
+	local OLD_TOOL_DIR="${CLI_DIR}/${dl_version}"
+	mkdir -p "${TMP_INSTALL_DIR}"
+
+	if version_at_least "${dl_version}" "0.10.2"; then
+		URL="https://trunk.io/releases/${dl_version}/trunk-${dl_version}-${PLATFORM}.tar.gz"
+	else
+		URL="https://trunk.io/releases/trunk-${dl_version}.${KERNEL}.tar.gz"
+	fi
+
+	download_url "${URL}" "${DOWNLOAD_TAR_GZ}" "Downloading Trunk ${dl_version}"
+
+	if [[ -n ${expected_sha256:-} ]]; then
+		local verifying_text="Verifying Trunk sha256..."
+		echo -e "${PROGRESS_MARKS[0]} ${verifying_text}"
+
+		actual_sha256="$(
+			set -e
+			sha256sum "${DOWNLOAD_TAR_GZ}" | lawk '{print $1}'
+		)"
+
+		if [[ ${actual_sha256} != "${expected_sha256}" ]]; then
+			echo -e "${CLEAR_LAST_MSG}${FAIL_MARK} ${verifying_text} FAILED"
+			echo "Expected sha256: ${expected_sha256}"
+			echo "  Actual sha256: ${actual_sha256}"
+			exit 1
+		fi
+
+		echo -e "${CLEAR_LAST_MSG}${SUCCESS_MARK} ${verifying_text} done"
+	fi
+
+	local unpacking_text="Unpacking Trunk..."
+	echo -e "${PROGRESS_MARKS[0]} ${unpacking_text}"
+	tar --strip-components=1 -C "${TMP_INSTALL_DIR}" -xf "${DOWNLOAD_TAR_GZ}"
+	echo -e "${CLEAR_LAST_MSG}${SUCCESS_MARK} ${unpacking_text} done"
+
+	rm -f "${DOWNLOAD_TAR_GZ}"
+	mkdir -p "${TOOL_DIR}"
+	if [[ ! -e ${OLD_TOOL_DIR} ]]; then
+		ln -sf "${TOOL_PART}" "${OLD_TOOL_DIR}"
+	fi
+	mv -n "${TMP_INSTALL_DIR}/trunk" "${TOOL_DIR}/"
+	if [[ ! -x ${TOOL_DIR}/trunk ]]; then
+		echo -e "${FAIL_MARK} Downloaded Trunk executable is missing or not executable." >&2
+		exit 1
+	fi
+	rm -rf "${TMP_INSTALL_DIR}"
+}
+
+download_flaky_tests_cli() {
+	local TMP_INSTALL_DIR="${LAUNCHER_TMPDIR}/install"
+	local URL DOWNLOAD_NAME
+	local DOWNLOAD_TAR_GZ="${TMP_INSTALL_DIR}/download-latest.tar.gz"
+	mkdir -p "${TMP_INSTALL_DIR}"
+
+	if [[ -n ${FLAKY_TESTS_VERSION} ]]; then
+		URL="https://github.com/trunk-io/analytics-cli/releases/download/${FLAKY_TESTS_VERSION}/trunk-analytics-cli-${PLATFORM}.tar.gz"
+		DOWNLOAD_NAME="Trunk Flaky Tests CLI ${FLAKY_TESTS_VERSION}"
+	else
+		URL="https://github.com/trunk-io/analytics-cli/releases/latest/download/trunk-analytics-cli-${PLATFORM}.tar.gz"
+		DOWNLOAD_NAME="latest Trunk Flaky Tests CLI"
+	fi
+
+	download_url "${URL}" "${DOWNLOAD_TAR_GZ}" "Downloading ${DOWNLOAD_NAME}"
+
+	local unpacking_text="Unpacking Trunk Flaky Tests CLI..."
+	echo -e "${PROGRESS_MARKS[0]} ${unpacking_text}"
+	tar -C "${TMP_INSTALL_DIR}" -xf "${DOWNLOAD_TAR_GZ}"
+	echo -e "${CLEAR_LAST_MSG}${SUCCESS_MARK} ${unpacking_text} done"
+
+	rm -f "${DOWNLOAD_TAR_GZ}"
+	mkdir -p "${TOOL_DIR}"
+
+	mv "${TMP_INSTALL_DIR}/trunk-analytics-cli" "${TOOL_DIR}/"
+	if [[ ! -x ${TOOL_DIR}/trunk-analytics-cli ]]; then
+		echo -e "${FAIL_MARK} Downloaded Trunk Flaky Tests executable is missing or not executable." >&2
+		exit 1
+	fi
+	rm -rf "${TMP_INSTALL_DIR}"
+
+	echo
+}
+
+check_flaky_tests_cli_version() {
+	local flaky_tests_latest_file="${LAUNCHER_TMPDIR}/flaky-test-latest"
+	download_cmd "https://api.github.com/repos/trunk-io/analytics-cli/releases/latest" "${flaky_tests_latest_file}"
+	local download_pid="$!"
+
+	{
+		local timer_pid=""
+		trap 'if [[ -n ${timer_pid} ]]; then kill "${timer_pid}" 2>/dev/null || true; fi; exit 0' TERM
+		sleep 3 &
+		timer_pid=$!
+		wait "${timer_pid}" && kill "${download_pid}" 2>/dev/null || true
+	} >/dev/null 2>&1 &
+	local timeout_pid="$!"
+	local download_status=0
+
+	wait "${download_pid}" 2>/dev/null || download_status=$?
+	kill "${timeout_pid}" 2>/dev/null || true
+	wait "${timeout_pid}" 2>/dev/null || true
+
+	if [[ ${download_status} != 0 ]]; then
+		return 0
+	fi
+
+	local flaky_tests_latest_version flaky_tests_installed_version
+	flaky_tests_latest_version=$(sed -n 's/.*"tag_name": *"\([^"]*\)".*/\1/p' "${flaky_tests_latest_file}")
+	if [[ -z ${flaky_tests_latest_version} ]]; then
+		return 0
+	fi
+	flaky_tests_installed_version=$("${TOOL_DIR}/trunk-analytics-cli" --version | lawk '{print $NF}') || return 0
+
+	if [[ ${flaky_tests_installed_version} != "${flaky_tests_latest_version}" ]]; then
+		echo -e "\033[1;33mWARNING\033[0m: You are not using the latest version of Trunk Flaky Tests CLI (current=${flaky_tests_installed_version}, latest=${flaky_tests_latest_version})."
+		echo -e "The product is in constant development. To get the latest version, run: \033[1mtrunk flakytests --upgrade\033[0m\n"
+	fi
+
+	rm -f "${flaky_tests_latest_file}"
+}
+
+CONFIG_ABSPATH="$(
+	set -e
+	trunk_yaml_abspath
+)"
+readonly CONFIG_ABSPATH
+
+version="${TRUNK_CLI_VERSION:-}"
+if [[ ${TRUNK_FLAKY_TESTS_INVOCATION} == true || -n ${version:-} ]]; then
+	:
+elif [[ -f ${CONFIG_ABSPATH} ]]; then
+	version="$(
+		set -e
+		read_cli_version_from "${CONFIG_ABSPATH}"
+	)"
+	version_sha256="$(
+		set -e
+		lawk "/${PLATFORM_UNDERSCORE}:/"'{print $2}' "${CONFIG_ABSPATH}"
+	)"
+else
+	readonly LATEST_FILE="${LAUNCHER_TMPDIR}/latest"
+	download_url "https://trunk.io/releases/latest" "${LATEST_FILE}"
+	version=$(
+		set -e
+		lawk '/version:/{print $2}' "${LATEST_FILE}"
+	)
+	version_sha256=$(
+		set -e
+		lawk "/${PLATFORM_UNDERSCORE}:/"'{print $2}' "${LATEST_FILE}"
+	)
+fi
+
+if [[ ${TRUNK_FLAKY_TESTS_INVOCATION} == false && ! ${version} =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+	echo -e "${FAIL_MARK} Invalid Trunk CLI version '${version}'; expected a version such as 1.25.0." >&2
+	exit 1
+fi
+if [[ -n ${version_sha256:-} && ! ${version_sha256} =~ ^[0-9a-f]{64}$ ]]; then
+	echo -e "${FAIL_MARK} Invalid Trunk CLI sha256 in '${CONFIG_ABSPATH}'." >&2
+	exit 1
+fi
+
+TOOL_PART="${version}-${PLATFORM}"
+if [[ ${TRUNK_FLAKY_TESTS_INVOCATION} == true && -n ${FLAKY_TESTS_VERSION} ]]; then
+	TOOL_PART="${FLAKY_TESTS_VERSION}-${PLATFORM}"
+elif [[ ${TRUNK_FLAKY_TESTS_INVOCATION} == true ]]; then
+	TOOL_PART=${PLATFORM}
+fi
+readonly TOOL_PART
+readonly TOOL_DIR="${CLI_DIR}/${TOOL_PART}"
+
+if [[ ${TRUNK_FLAKY_TESTS_INVOCATION} == false && ! -e ${TOOL_DIR}/trunk ]]; then
+	download_cli "${version}" "${version_sha256:-}"
+	echo
+elif [[ ${TRUNK_FLAKY_TESTS_INVOCATION} == true ]]; then
+	for arg in "$@"; do
+		shift
+		if [[ ${arg} == "--upgrade" ]]; then
+			download_flaky_tests_cli
+		else
+			set -- "$@" "${arg}"
+		fi
+	done
+
+	if [[ ! -e ${TOOL_DIR}/trunk-analytics-cli ]]; then
+		download_flaky_tests_cli
+	fi
+
+	if [[ -z ${FLAKY_TESTS_VERSION} ]]; then
+		check_flaky_tests_cli_version
+	fi
+fi
+
+restore_output
+
+if [[ -n ${LATEST_FILE:-} ]]; then
+	mv -n "${LATEST_FILE}" "${TOOL_DIR}/version" >/dev/null 2>&1 || true
+fi
+
+cleanup 0
+
+if [[ ${TRUNK_FLAKY_TESTS_INVOCATION} == true ]]; then
+	exec \
+		env TRUNK_LAUNCHER_VERSION="${TRUNK_LAUNCHER_VERSION}" \
+		env TRUNK_LAUNCHER_PATH="${BASH_SOURCE[0]}" \
+		"${TOOL_DIR}/trunk-analytics-cli" "${@:2}"
+else
+	exec \
+		env TRUNK_LAUNCHER_VERSION="${TRUNK_LAUNCHER_VERSION}" \
+		env TRUNK_LAUNCHER_PATH="${BASH_SOURCE[0]}" \
+		"${TOOL_DIR}/trunk" "$@"
+fi

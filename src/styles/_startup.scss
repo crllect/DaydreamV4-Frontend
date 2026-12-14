@@ -1,0 +1,19 @@
+@use "shared" as ui;
+
+.startup-error {
+	position: fixed;
+	inset: 50% auto auto 50%;
+	transform: translate(-50%, -50%);
+	max-width: 440px;
+	padding: ui.$gutter * 3;
+	border: 1px solid var(--surface);
+	border-radius: ui.$radius;
+	background: var(--base);
+	color: var(--text);
+	text-align: center;
+	button {
+		padding: ui.$gutter (ui.$gutter * 2);
+		border-radius: ui.$radius;
+		background: var(--surface);
+	}
+}

@@ -1,0 +1,198 @@
+@forward "tokens";
+@use "tokens";
+
+@mixin row($display: flex) {
+	display: $display;
+	align-items: center;
+}
+
+@mixin center($display: flex) {
+	@include row($display);
+	justify-content: center;
+}
+
+@mixin truncate {
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+@mixin scrollbar {
+	scrollbar-width: thin;
+	scrollbar-color: var(--surface1) transparent;
+}
+
+@mixin square($size, $corner: tokens.$radius) {
+	width: $size;
+	height: $size;
+	border-radius: $corner;
+}
+
+@mixin sunken {
+	background: var(--crust);
+	box-shadow:
+		var(--sink),
+		0 0 0 1px var(--line);
+}
+
+@mixin accentRing {
+	box-shadow:
+		var(--sink),
+		0 0 0 1px var(--accent);
+}
+
+@mixin popoverSurface {
+	border-radius: tokens.$radiusPanel;
+	background: var(--glassPopover);
+	backdrop-filter: blur(4.8px) saturate(115%);
+	box-shadow: 0 0 0 1px var(--popoverLine), var(--popoverShadow);
+}
+
+@mixin controlTransitions {
+	transition:
+		background tokens.$feedbackDuration,
+		color tokens.$feedbackDuration,
+		box-shadow tokens.$feedbackDuration;
+}
+
+@mixin hoverOutline($inset: false) {
+	color: var(--text);
+	@if $inset {
+		box-shadow: inset 0 0 0 1px var(--line);
+	} @else {
+		box-shadow: 0 0 0 1px var(--line);
+	}
+}
+
+@mixin menuRow {
+	@include row;
+	@include menuItemFeedback;
+	gap: tokens.$menuItemGap;
+	width: 100%;
+	height: tokens.$row;
+	padding: 0 tokens.$menuItemInset;
+	text-align: left;
+	font-size: tokens.$font;
+}
+
+@mixin menuItemFeedback {
+	border-radius: tokens.$gap;
+	background: none;
+	box-shadow: none;
+	color: var(--subtext);
+	&:is(:hover, :focus-visible, [aria-expanded="true"], .selected):not(:disabled):where(:not([aria-disabled="true"])) {
+		@include hoverOutline($inset: true);
+		> svg:not(.selected-marker):not(.submenu-chevron) {
+			color: var(--accentHover);
+		}
+	}
+	&:focus-visible:not(:disabled):where(:not([aria-disabled="true"])) {
+		outline-offset: -2px;
+		box-shadow: none;
+	}
+	> svg {
+		flex-shrink: 0;
+		transition: color tokens.$feedbackDuration;
+	}
+}
+
+@mixin toolbarButton {
+	background: none;
+	box-shadow: none;
+	color: var(--subtext);
+	@include controlTransitions;
+	&:hover:not(:disabled):not(.pressed):not(.clicking):not(:active) {
+		@include hoverOutline;
+	}
+	&.pressed,
+	&.clicking,
+	&:active:not(:disabled) {
+		background: var(--surface0);
+		color: var(--accent);
+		box-shadow:
+			var(--sink),
+			0 0 0 1px var(--glow);
+	}
+}
+
+@mixin pageNavigation($indicator: true) {
+	position: relative;
+	border-radius: tokens.$gap;
+	background: none;
+	box-shadow: none;
+	color: var(--subtext);
+	transition: color tokens.$navigationDuration ease;
+	@if $indicator {
+		&::before {
+			content: "";
+			position: absolute;
+			left: 0;
+			top: 25%;
+			bottom: 25%;
+			width: 2px;
+			border-radius: 1px;
+			background: var(--accent);
+			opacity: 0;
+			transition: opacity tokens.$navigationDuration ease;
+		}
+		&:hover:not(.selected)::before {
+			opacity: 0.28;
+		}
+	}
+	&:hover {
+		color: var(--text);
+	}
+	&.selected {
+		color: var(--accent);
+		font-weight: 550;
+	}
+}
+
+@mixin scrollMask($direction, $fadeStart, $fadeEnd: $fadeStart, $inset: null) {
+	$end: calc(100% - $fadeEnd);
+	&.can-scroll-start {
+		mask-image: linear-gradient(
+			to $direction,
+			transparent $inset,
+			#000 $fadeStart
+		);
+	}
+	&.can-scroll-end {
+		mask-image: linear-gradient(to $direction, #000 $end, transparent);
+	}
+	&.can-scroll-start.can-scroll-end {
+		mask-image: linear-gradient(
+			to $direction,
+			transparent $inset,
+			#000 $fadeStart,
+			#000 $end,
+			transparent
+		);
+	}
+}
+
+@mixin lengthProperty($name, $initial: tokens.$gutter) {
+	@property #{$name} {
+		syntax: "<length>";
+		inherits: true;
+		initial-value: #{$initial};
+	}
+}
+
+@mixin reduceMotion {
+	animation-duration: 0.01ms !important;
+	animation-iteration-count: 1 !important;
+	animation-delay: 0ms !important;
+	transition-duration: 0.01ms !important;
+	transition-delay: 0ms !important;
+	scroll-behavior: auto !important;
+}
+
+@mixin resizeGrip($horizontal: false) {
+	width: if(sass($horizontal): 28px; else: 2.5px);
+	height: if(sass($horizontal): 2.5px; else: 28px);
+	border-radius: 2px;
+	background: var(--accent);
+	opacity: 0;
+	transition: opacity tokens.$feedbackDuration;
+}

@@ -1,0 +1,137 @@
+@use "shared" as ui;
+
+:root[data-theme-background] {
+	.tab-scroll-shadow,
+	.pinned-tabs {
+		filter: drop-shadow(var(--tabDropShadow));
+	}
+	.browser-shell {
+		background: var(--crust) var(--backgroundImage) center / cover no-repeat;
+	}
+	.workspace,
+	.page-area {
+		background: transparent;
+	}
+	.pane-surface,
+	.find-bar,
+	.toolbar-customization {
+		background: var(--glassSurface);
+		background-origin: border-box;
+		border: 1px solid var(--line);
+		border-radius: ui.$radius;
+		box-shadow: var(--paneShadow);
+		backdrop-filter: var(--imagePaneFilter);
+	}
+	.toolbar-customization {
+		background: var(--glassCustomization);
+		background-origin: border-box;
+		backdrop-filter: var(--imagePanelFilter);
+	}
+	.tabbar-background {
+		background: var(--glassChrome);
+		backdrop-filter: var(--imageChromeFilter);
+	}
+	.toolbar-background {
+		isolation: isolate;
+		background: transparent;
+		box-shadow: none;
+		&::before {
+			content: "";
+			position: absolute;
+			z-index: -1;
+			inset: 0;
+			pointer-events: none;
+		}
+	}
+	.toolbar-background::before {
+		bottom: -(ui.$gutter * 2);
+		background: linear-gradient(
+			to bottom,
+			color-mix(
+				in srgb,
+				var(--toolbarTint) var(--toolbarOpacity),
+				transparent
+			) 0%,
+			color-mix(
+				in srgb,
+				var(--toolbarTint) var(--toolbarOpacity),
+				transparent
+			) 42%,
+			color-mix(
+				in srgb,
+				var(--toolbarTint) calc(var(--toolbarOpacity) * 0.82),
+				transparent
+			) 64%,
+			color-mix(
+				in srgb,
+				var(--toolbarTint) calc(var(--toolbarOpacity) * 0.38),
+				transparent
+			) 86%,
+			transparent 100%
+		);
+		backdrop-filter: none;
+	}
+	.horizontal-layout .toolbar-background::before {
+		border-top: 1px solid var(--line);
+	}
+	.toolbar-background::after {
+		content: "";
+		position: absolute;
+		z-index: -2;
+		inset: 0;
+		bottom: -(ui.$gutter * 2);
+		backdrop-filter: var(--imageChromeFilter);
+		mask-image: linear-gradient(
+			to bottom,
+			#000 42%,
+			#000000d1 64%,
+			#00000061 86%,
+			transparent 100%
+		);
+		pointer-events: none;
+	}
+	.sidebar {
+		isolation: isolate;
+		padding-top: ui.$gutter;
+		padding-right: calc(var(--sidebarGutter) + ui.$gutter);
+		padding-bottom: ui.$gutter * 2;
+		&::before {
+			content: "";
+			position: absolute;
+			z-index: -1;
+			inset: 0 var(--sidebarGutter) ui.$gutter 0;
+			border: 1px solid var(--line);
+			border-radius: 0 ui.$radius ui.$radius 0;
+			background: var(--glassSurface);
+			background-origin: border-box;
+			backdrop-filter: var(--imageChromeFilter);
+			box-shadow: var(--paneShadow);
+			pointer-events: none;
+		}
+	}
+	.compact-sidebar .sidebar {
+		width: calc(var(--sidebar-width) + var(--sidebarGutter));
+	}
+	.pane-toolbar {
+		background: var(--glassPaneHeader);
+	}
+	.focused-pane .pane-toolbar {
+		background: var(--glassFocusedHeader);
+	}
+	.browser-tab.active {
+		background: var(--glassActiveTab);
+		box-shadow:
+			var(--lift),
+			inset 0 0 0 1px var(--glassActiveBorder);
+	}
+	.browser-tab.selected:not(.active),
+	.browser-tab.split-selected:not(.active) {
+		background: var(--selectedTabBackground, var(--glassSelectedTab));
+	}
+	.address-bar {
+		background: var(--glassAddress);
+	}
+	.popover {
+		box-shadow: 0 0 0 1px var(--popoverLine), var(--glassShadow);
+	}
+}

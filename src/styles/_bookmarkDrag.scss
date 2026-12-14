@@ -1,0 +1,79 @@
+@use "shared" as ui;
+
+[data-bookmark-kind]:not([data-bookmark-kind="root"]) {
+	position: relative;
+	touch-action: none;
+	user-select: none;
+	&.dragging {
+		opacity: 0.18;
+	}
+}
+
+.is-bookmark-dragging,
+.is-bookmark-dragging button {
+	cursor: grabbing;
+}
+
+.bookmark-drop-inside {
+	background: color-mix(in srgb, var(--accent) 10%, transparent) !important;
+	box-shadow: inset 0 0 0 1px var(--accent);
+	border-radius: ui.$radius;
+}
+
+.bookmark-drop-before::after,
+.bookmark-drop-after::after {
+	content: "";
+	position: absolute;
+	left: 0;
+	right: 0;
+	height: 2px;
+	border-radius: 1px;
+	background: var(--accent);
+	pointer-events: none;
+	z-index: 2;
+}
+
+.bookmark-drop-before::after {
+	top: -2px;
+}
+
+.bookmark-drop-after::after {
+	bottom: -2px;
+}
+
+[data-bookmark-axis="horizontal"],
+[data-bookmark-axis="grid"] {
+	&.bookmark-drop-before::after,
+	&.bookmark-drop-after::after {
+		top: 2px;
+		bottom: 2px;
+		height: auto;
+		width: 2px;
+	}
+	&.bookmark-drop-before::after {
+		left: -2px;
+		right: auto;
+	}
+	&.bookmark-drop-after::after {
+		right: -2px;
+		left: auto;
+	}
+}
+
+.bookmark-drag-ghost {
+	inset: auto;
+	overflow: hidden;
+	color: var(--text);
+	background: var(--base);
+	border: 1px solid var(--popoverLine);
+	border-radius: ui.$radius;
+	box-shadow: var(--dragShadow);
+	font-family: inherit;
+	font-size: ui.$font;
+	opacity: 1;
+	pointer-events: none;
+	&::before,
+	&::after {
+		display: none;
+	}
+}

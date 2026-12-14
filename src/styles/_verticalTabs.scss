@@ -1,0 +1,277 @@
+@use "sass:math";
+@use "shared" as ui;
+
+@include ui.lengthProperty("--sidebarGutter");
+
+.sidebar {
+	--sidebarGutter: #{ui.$gutter};
+	position: relative;
+	display: flex;
+	flex-direction: column;
+	width: calc(var(--sidebar-width, 228px) + var(--sidebarGutter) - ui.$gutter);
+	flex-shrink: 0;
+	padding: ui.$gutter;
+	padding-top: 0;
+	padding-right: var(--sidebarGutter);
+	min-height: 0;
+	transition: --sidebarGutter ui.$edgeDuration ui.$ease;
+	&:has(> .sidebar-resizer:hover),
+	&:has(> .sidebar-resizer:focus-visible),
+	.is-sidebar-resizing & {
+		--sidebarGutter: #{ui.$resizeGutter};
+	}
+	&.new-tab-at-bottom {
+		> .new-tab-button {
+			order: 1;
+		}
+	}
+}
+
+.sidebar-resizer {
+	position: absolute;
+	z-index: 2;
+	top: 0;
+	bottom: 0;
+	right: 0;
+	width: var(--sidebarGutter);
+	display: grid;
+	place-items: center;
+	cursor: col-resize;
+	touch-action: none;
+	span {
+		@include ui.resizeGrip;
+	}
+	&:hover,
+	&:focus-visible,
+	.is-sidebar-resizing & {
+		span {
+			opacity: 1;
+		}
+	}
+}
+
+@keyframes sidebarLabelReveal {
+	0%,
+	40% {
+		opacity: 0;
+	}
+	100% {
+		opacity: 1;
+	}
+}
+
+.sidebar > .new-tab-button {
+	min-width: 0;
+	> svg {
+		flex-shrink: 0;
+	}
+	> span {
+		min-width: 0;
+		@include ui.truncate;
+		animation: sidebarLabelReveal 0.18s ui.$ease;
+	}
+}
+
+.sidebar-spacer {
+	flex: 1;
+	min-height: 15px;
+}
+
+.vertical-layout {
+	.tab-scroll-shadow {
+		flex-direction: column;
+		flex: 0 1 auto;
+	}
+	.tab-list {
+		flex-direction: column;
+		overflow-x: hidden;
+		overflow-y: auto;
+		flex-shrink: 1;
+		min-height: 0;
+		padding: 0;
+		&:where(.can-scroll-start),
+		&:where(.can-scroll-end) {
+			padding-right: 5px;
+		}
+		@include ui.scrollMask(bottom, 18px);
+	}
+	.browser-tab {
+		flex: 0 0 ui.$row;
+		max-width: none;
+		width: 100%;
+		&.grouped {
+			$indent: 9px;
+			margin-left: $indent;
+			width: calc(100% - $indent);
+			&::before {
+				left: -$indent;
+				top: -(ui.$gap);
+				bottom: 0;
+				width: 2px;
+				border-radius: 0;
+			}
+		}
+		&.split-left.split-selected {
+			border-radius: ui.$radius ui.$radius ui.$splitRadius ui.$splitRadius;
+		}
+		&.split-right.split-selected {
+			border-radius: ui.$splitRadius ui.$splitRadius ui.$radius ui.$radius;
+		}
+		&.split-left:not(.split-selected)::after {
+			left: 8px;
+			right: 8px;
+			$dividerOffset: (-(math.div(ui.$gap, 2) + 0.5px));
+			bottom: $dividerOffset;
+			height: 1px;
+		}
+	}
+	.group-label {
+		margin: 3px 0;
+		max-width: none;
+		align-self: stretch;
+	}
+	.group-label + .browser-tab.grouped::before {
+		top: 0;
+		border-top-left-radius: ui.$radiusSmall;
+		border-top-right-radius: ui.$radiusSmall;
+	}
+	.browser-tab.grouped + .group-label {
+		margin-top: 0;
+	}
+	.browser-tab.grouped:not(:has(+ .browser-tab.grouped)) {
+		margin-bottom: 3px;
+		&::before {
+			border-bottom-left-radius: ui.$radiusSmall;
+			border-bottom-right-radius: ui.$radiusSmall;
+		}
+	}
+	.group-toggle {
+		flex: 1;
+	}
+	.page-area {
+		padding-left: 0;
+	}
+	&.compact-sidebar {
+		.tab-list {
+			margin-top: -(ui.$gutter);
+			margin-left: -(ui.$gutter);
+			margin-right: -(ui.$gutter);
+			padding-top: ui.$gutter;
+			padding-left: ui.$gutter;
+			padding-right: ui.$gutter;
+			scrollbar-width: none;
+			&::-webkit-scrollbar {
+				display: none;
+			}
+		}
+		.tab-title,
+		.pin-indicator,
+		.tab-menu-button,
+		.group-name,
+		.group-actions,
+		.new-tab-button span {
+			display: none;
+		}
+		.sidebar .browser-tab {
+			padding: 0 0 0 ui.$gutter;
+			gap: 0;
+			&::before {
+				content: "";
+				position: absolute;
+				left: -4px;
+				bottom: 0;
+				width: 1px;
+				background: var(--compactTabIndicator, transparent);
+				pointer-events: none;
+			}
+			&:not(.grouped)::before {
+				top: 0;
+				border-radius: 1px;
+			}
+			&.pinned:not(.selected):where(:not(.split-selected)):where(:not(.active)) {
+				outline: 1px solid color-mix(in srgb, var(--text) 16%, transparent);
+				outline-offset: -1px;
+			}
+			&.pinned:has(+ :not(.pinned)) {
+				margin-bottom: ui.$gap;
+			}
+			&.pinned:has(+ :not(.pinned))::after {
+				content: "";
+				position: absolute;
+				left: 2px;
+				right: 2px;
+				bottom: -(ui.$gap) - 0.5px;
+				height: 1px;
+				background: var(--surface2);
+				pointer-events: none;
+			}
+			&.grouped {
+				--compactTabIndicator: var(--groupColor);
+				margin-left: 0;
+				margin-bottom: 0;
+				width: 100%;
+			}
+			.tab-close {
+				@include ui.square(16px, ui.$radiusSmall);
+				display: flex;
+				position: absolute;
+				top: -(ui.$gap);
+				right: -(ui.$gap);
+				z-index: 1;
+				visibility: hidden;
+				opacity: 0;
+				background: var(--surface1);
+				border: 1px solid var(--surface2);
+				box-shadow: var(--smallShadow);
+				color: var(--text);
+				svg {
+					width: 10px;
+					height: 10px;
+				}
+				&:hover {
+					background: var(--accent);
+					border-color: var(--accent);
+					color: var(--onAccent);
+				}
+			}
+			&:hover {
+				z-index: 1;
+				.tab-close {
+					visibility: visible;
+					opacity: 1;
+				}
+			}
+		}
+		.drag-ghost.browser-tab {
+			justify-content: center;
+			padding: 0;
+			gap: 0;
+			.ghost-close {
+				display: none;
+			}
+		}
+		.is-dragging & .sidebar .browser-tab .tab-close {
+			visibility: hidden;
+			opacity: 0;
+		}
+		.group-label {
+			height: 24px;
+			margin: 0;
+			min-width: 0;
+		}
+		.group-toggle {
+			padding: 0 0 0 math.div(ui.$row - 12px, 2);
+		}
+		.group-label.collapsed .group-chevron {
+			transform: rotate(180deg);
+		}
+		.new-tab-button {
+			justify-content: flex-start;
+			width: ui.$control;
+			align-self: flex-start;
+			padding: 0 0 0 math.div(ui.$control - 16px, 2);
+			margin-top: (ui.$gap + 1px);
+			margin-left: math.div(ui.$row - ui.$control, 2);
+		}
+	}
+}

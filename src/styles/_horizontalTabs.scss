@@ -1,0 +1,86 @@
+@use "sass:math";
+@use "shared" as ui;
+
+.horizontal-layout {
+	.tab-rail {
+		display: flex;
+		flex: 0 1 auto;
+		width: max-content;
+		min-width: 0;
+		gap: ui.$tabGap;
+		height: calc(100% + 1px);
+		align-self: flex-start;
+	}
+	.pinned-tabs {
+		display: flex;
+		flex-shrink: 0;
+		gap: ui.$tabGap;
+		padding-top: ui.$tabGap;
+	}
+	.tab-scroll-shadow {
+		flex: 0 1 auto;
+		width: max-content;
+		height: 100%;
+	}
+	.tab-list {
+		z-index: 1;
+		flex: 0 1 auto;
+		width: max-content;
+		gap: ui.$tabGap;
+		overflow: auto;
+		overflow-anchor: none;
+		align-items: flex-start;
+		align-self: flex-start;
+		height: 100%;
+		padding: ui.$tabGap var(--closeTabOffset, 0px) 0 0;
+		scrollbar-width: none;
+		&:empty {
+			display: none;
+		}
+		&::-webkit-scrollbar {
+			display: none;
+		}
+		> .browser-tab {
+			flex: var(--closeTabFlex, 1 0 150px);
+			width: var(--closeTabWidth, 220px);
+		}
+		> .browser-tab.split-member {
+			flex: var(--closeTabFlex, 1 0 100px);
+			max-width: 145px;
+		}
+		> .browser-tab:not(.pinned),
+		> .browser-tab.split-member,
+		> .group-label {
+			translate: var(--closeTabOffset, 0px) 0;
+		}
+		@include ui.scrollMask(right, 36px, 20px, 8px);
+	}
+	.browser-tab.pinned,
+	.drag-ghost.pinned {
+		width: ui.$row;
+		flex: 0 0 ui.$row;
+		max-width: ui.$row;
+		justify-content: center;
+		padding: 0;
+		.tab-title,
+		.pin-indicator {
+			display: none;
+		}
+	}
+	.browser-tab.grouped::before {
+		left: 0;
+		right: 0;
+		bottom: -(ui.$gutter - 1px);
+		height: 1px;
+	}
+	.browser-tab.split-left:not(.split-selected)::after {
+		top: 8px;
+		bottom: 8px;
+		$dividerOffset: (-(math.div(ui.$tabGap, 2) + 0.5px));
+		right: $dividerOffset;
+		width: 1px;
+	}
+	.group-label {
+		margin-top: ui.$gap;
+	}
+}
