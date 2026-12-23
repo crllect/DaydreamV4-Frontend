@@ -1,4 +1,5 @@
 import type { ThemeController } from "@browser/appearance/createThemeActions";
+import { activeThemeName } from "@browser/appearance/themes";
 import type { Browser } from "@browser/createBrowser";
 import { type NewTabPreferences, type Shortcut, searchEngines } from "@browser/internalPages/newTabPreferences";
 import type { BrowserPreferences } from "@browser/settings/browserPreferences";
@@ -126,8 +127,8 @@ export const NewTabPage = ( props: {
 			</header>
 			<div class="new-tab-content">
 				<div class="new-tab-brand">
-					<h1 aria-label="Daydream">
-						<Wordmark />
+					<h1 aria-label={ activeThemeName() }>
+						<Wordmark custom />
 					</h1>
 				</div>
 				<form

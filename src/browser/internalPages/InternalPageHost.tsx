@@ -1,5 +1,5 @@
 import { createThemeActions } from "@browser/appearance/createThemeActions";
-import { defaultTheme, presetVariables } from "@browser/appearance/themes";
+import { defaultTheme, presetVariables, setActiveThemeId } from "@browser/appearance/themes";
 import { defaultToolbar } from "@browser/appearance/toolbarPreferences";
 import { createNewTab } from "@browser/internalPages/createNewTab";
 import { type AppearanceChange, type InternalPageState, sendPageCommand } from "@browser/internalPages/internalPageBridge";
@@ -109,6 +109,7 @@ export const InternalPageHost = () => {
 		themeId: defaultTheme().id,
 		themeBackground: false
 	});
+	createEffect(() => setActiveThemeId( state().themePreferences.id ) );
 	createReducedMotion(() => state().browserPreferences.reducedMotion );
 	listenForShortcuts(
 		() => state().browserPreferences.keyboard,

@@ -1,6 +1,6 @@
 import { createThemeActions } from "@browser/appearance/createThemeActions";
 import { customVariables } from "@browser/appearance/customTheme";
-import { type ThemePalette, presetVariables, themeBackgroundImage, themes } from "@browser/appearance/themes";
+import { type ThemePalette, presetVariables, setActiveThemeId, themeBackgroundImage, themes } from "@browser/appearance/themes";
 import type { BrowserStore } from "@browser/createBrowserStore";
 import { uiThemeRoots } from "@browser/shared/ui/uiRoot";
 import { createMemo, createRenderEffect } from "solid-js";
@@ -24,6 +24,7 @@ export const createBrowserTheme = ( store: BrowserStore ) => {
 	let appliedVariables: string[] = [];
 
 	createRenderEffect(() => {
+		setActiveThemeId( store.theme().id );
 		for ( const root of uiThemeRoots() ) {
 			root.dataset.theme = store.theme().id;
 			root.toggleAttribute(
