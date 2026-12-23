@@ -1,3 +1,7 @@
+import { activeTheme } from "@browser/appearance/themes";
+import { Dynamic } from "solid-js/web";
+import { LogoM } from "./m";
+
 export const Logo = ( props: { size?: number }) => (
 	<svg
 		xmlns="http://www.w3.org/2000/svg"
@@ -31,4 +35,13 @@ export const Logo = ( props: { size?: number }) => (
 			}
 		/>
 	</svg>
+);
+
+const customIcons = { daydream: Logo, m: LogoM } as const;
+
+export const ThemeLogo = ( props: { size?: number }) => (
+	<Dynamic
+		component={ customIcons[activeTheme().customIcon ?? "daydream"]}
+		size={ props.size }
+	/>
 );

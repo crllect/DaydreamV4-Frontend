@@ -10,8 +10,11 @@ import { type ImageThemeColors, type ImageThemeOpacity, imageThemeVariables, pop
 import { themeElevation } from "@browser/appearance/themeElevation";
 import type { ThemeSurfaceColors } from "@browser/appearance/themeSurfaces";
 import type { GroupColor } from "@browser/tabs/model/tabTypes";
+import { createSignal } from "solid-js";
 
 export type ThemePalette = {
+	customIcon?: "m";
+	customName?: string;
 	colorScheme?: "light" | "dark";
 	background: string;
 	backgroundImage?: string;
@@ -196,6 +199,8 @@ export const themes = [
 	{
 		id: "soap",
 		name: "MeeMaw",
+		customName: "MeeMaw",
+		customIcon: "m",
 		background: "#1d0b3a",
 		backgroundImage: meemawBackground,
 		blur: 6,
@@ -357,6 +362,15 @@ export const themes = [
 })[];
 
 export type ThemeId = (typeof themes)[number]["id"];
+
+const [ activeThemeId, updateActiveThemeId ] = createSignal<ThemeId>( "default" );
+
+export const setActiveThemeId = ( id: ThemeId ) => updateActiveThemeId( id );
+
+export const activeTheme = (): ThemePalette =>
+	themes.find(( theme ) => theme.id === activeThemeId() )!;
+
+export const activeThemeName = () => activeTheme().customName ?? "Daydream";
 
 export const themeBackgroundImage = (
 	palette: { background: string; backgroundImage?: string }
